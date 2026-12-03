@@ -1637,7 +1637,7 @@ def('w_theatre_marcellus', {
 
 /* ================================================================== API publique */
 const ALIASES = { thermae: 'baths', thermes: 'baths', amphitheater: 'amphitheatre', theater: 'theatre', hippodrome: 'circus', stadium: 'circus', camp: 'castra', fort: 'fortlet', tower: 'watchtower', fleet: 'trireme', temple_small: 'shrine', pottery: 'kiln', workshop: 'kiln', shipwreck: 'wreck', salt: 'saltworks' };
-const CACHE = new Map(); const CACHE_MAX = 3200; // dense terrain decor adds ~40 kinds × variants per zoom step
+const CACHE = new Map(); const CACHE_MAX = 3200; const CACHE_MAX_PX = 12e6; let CACHE_PX = 0; // dense terrain decor adds ~40 kinds × variants per zoom step
 const qSize = (s) => { s = Math.max(4, +s || 4); return s < 64 ? Math.round(s) : Math.round(s / 4) * 4; };
 /** Liste des sprites disponibles (ordre de la planche). */
 export const SPRITE_KINDS = Object.keys(DEFS);
@@ -1656,11 +1656,14 @@ export function getSprite(kind, sizePx, variant = 0, opts = {}) {
   if (c) { CACHE.delete(key); CACHE.set(key, c); return c; }
   const s = size / d.w, cssH = d.h * s;
   c = mkCanvas(size * dpr, cssH * dpr);
-  const ctx = c.getContext('2d'); ctx.setTransform(s * dpr, 0, 0, s * dpr, 0, 0); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  const ctx = c.getContext('2d'); if (!ctx) return null; // canvas memory exhausted: callers skip null sprites
+  ctx.setTransform(s * dpr, 0, 0, s * dpr, 0, 0); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
   const D = { ctx, s, dpr, lod: size, v, r: rng(k + ':' + v), lw: clamp(.55 + size / 160, .6, 1.25) / s, det: size >= 28, fine: size >= 60 };
   try { d.draw(D, v); } catch (e) { console.error('[sprites]', k, e); }
   c.cssW = size; c.cssH = cssH; c.ax = d.ax * s; c.ay = d.ay * s; c.kind = k; c.variant = v;
-  CACHE.set(key, c); if (CACHE.size > CACHE_MAX) CACHE.delete(CACHE.keys().next().value);
+  CACHE.set(key, c); CACHE_PX += c.width * c.height;
+  // LRU by count and by device pixels (12 MP): the oldest entries go first
+  while (CACHE.size > 1 && (CACHE.size > CACHE_MAX || CACHE_PX > CACHE_MAX_PX)) { const k0 = CACHE.keys().next().value, c0 = CACHE.get(k0); CACHE.delete(k0); CACHE_PX -= c0.width * c0.height; }
   return c;
 }
 /** Dessine un sprite ancré en (x, y) (px CSS du contexte). opts : {alpha, dpr}. */

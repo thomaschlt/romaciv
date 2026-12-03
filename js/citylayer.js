@@ -452,10 +452,11 @@ export function init(RC) {
   const isSpill = id => { const r = map.hexCity?.(id); return !!(r && r.id === id && (r.spill || r.variant === 'spill' || r.parent)); };
 
   /* ---------- 1. layout (z 44: reserves boxes before province names, roads and objects) ---------- */
+  let prevBanners = new Set(), prevSlot = new Map(), nextSlot = new Map();
   function layout(ctx, view) {
     initMetro();
     const hp = view.hexPx, W = view.width, H = view.height, Rpx = hp / Math.sqrt(3);
-    F = { banners: [], unitBanners: [], hp };
+    F = { banners: [], unitBanners: [], hp }; nextSlot = new Map();
     lastView = view;
     areaLayout(view);
     for (const b of uiBoxes(view)) view.reserve(b);
@@ -517,25 +518,44 @@ export function init(RC) {
         const wTop = Math.max(width, withTab ? m.tabW : 0, flag ? flag.w : 0);
         rect = { x: x - (wTop - width) / 2 - GAP_X, y: y - above - GAP_Y, w: wTop + 2 * GAP_X, h: height + POINTER + above + 2 * GAP_Y };
       };
-      const free = () => !view.collides(rect) && (prio || key || (shown < 3 && rank[i] < 40) || !hitTown(rect, c.id));
+      // a plate shown last frame may touch its neighbours by a few px (positions are rounded: a 1 px step must not
+      // evict it); a newcomer needs the full gap
+      const inc = prevBanners.has(c.id);
+      const free = () => {
+        const r = inc ? { x: rect.x + 4, y: rect.y + 3, w: rect.w - 8, h: rect.h - 6 } : rect;
+        return !view.collides(r) && (prio || key || (shown < 3 && rank[i] < 40) || !hitTown(r, c.id));
+      };
       geom();
-      if (!free() && withTab && !isSel && !isHov) { withTab = false; geom(); }
-      if (!free() && tiered && !isSel && !isHov) { tiered = false; geom(); }
+      // hysteresis: try last frame's slot first (same tab / tier reductions, same sideways slide), so neighbours do not
+      // push each other's plates left and right on alternate frames
+      const pv = !force && !huge ? prevSlot.get(c.id) : null; let slotF = 0, kept = false;
+      if (pv && !isSel && !isHov) {
+        const wt0 = withTab, ti0 = tiered;
+        if (!pv.withTab) withTab = false; if (!pv.tiered) tiered = false;
+        geom();
+        if (pv.f) {
+          const dx = Math.round(pv.f * width);
+          if (x + dx >= bx0 + EDGE && x + dx + width <= bx1 - EDGE) { x += dx; rect = { ...rect, x: rect.x + dx }; ptr = 2 * Math.round(clamp(sx - x, 9, width - 9) / 2); slotF = pv.f; }
+        }
+        if (free()) kept = true; else { withTab = wt0; tiered = ti0; slotF = 0; geom(); }
+      }
+      if (!kept && !free() && withTab && !isSel && !isHov) { withTab = false; geom(); }
+      if (!kept && !free() && tiered && !isSel && !isHov) { tiered = false; geom(); }
       // v7 polish: before dropping a city, slide its plate sideways by ±½ and ±¾ of its width (the pointer keeps
       // aiming at the city), as usaciv tries candidate slots
-      if (!free() && !force && !huge) {
+      if (!kept && !free() && !force && !huge) {
         const x0 = x, r0 = { ...rect }, p0 = ptr;
         for (const f of [-0.5, 0.5, -0.75, 0.75]) {
           const dx = Math.round(f * width), cx = sx;
           x = x0 + dx; rect = { ...r0, x: r0.x + dx };
           if (x < bx0 + EDGE || x + width > bx1 - EDGE) continue;
           ptr = 2 * Math.round(clamp(cx - x, 9, width - 9) / 2);
-          if (free()) break;
+          if (free()) { slotF = f; break; }
         }
-        if (!free()) { x = x0; rect = r0; ptr = p0; }
+        if (!free()) { x = x0; rect = r0; ptr = p0; slotF = 0; }
       }
       if (!free() && !force) return;
-      view.reserve(rect); done.add(c.id);
+      view.reserve(rect); done.add(c.id); nextSlot.set(c.id, { f: slotF, withTab, tiered });
       const onScreen = x + width > 0 && x < W && y + height > 0 && y < H;
       if (!force && onScreen) shown++;
       if (tiered && !isSel && !isHov && onScreen) tiers++;
@@ -558,27 +578,32 @@ export function init(RC) {
     }
     // 3. the others, by population, down to the zoom's population floor, within the screen budget; v7 polish: the
     //    provincial capitals and the 2 largest cities of each province go first (usaciv always shows its top cities)
+    const ok = i => {
+      const c = cities[i]; if (done.has(c.id)) return false;
+      const own = map.townOwner?.(c.id);
+      if (own ? own !== c.id : M?.byId.get(c.id)?.in) return false; // co-city: drawn as part of its owner's town
+      if (isSpill(c.id)) return false;                               // spill pseudo-cities never get a banner (addendum §5)
+      if (view.isCityDimmed(c.id) && hp < 14) return false;
+      if (F.areaSet && hp >= 11 && F.areaSet.has(c.hx) && own !== c.id) return false; // absorbed in the lit area
+      return true;
+    };
+    // hysteresis: banners shown last frame are laid out first (same order and rules), so a sub-pixel camera move no
+    // longer swaps which of two neighbours keeps its plate (banners blinked while panning / zooming)
+    // (and may exceed the screen budget by ~15 %: a newcomer only enters below K, an incumbent leaves above K2)
+    const keySet = new Set(keyOrder), K2 = Math.ceil(K * 1.15) + 2;
+    for (const i of keyOrder) { if (shown >= K2) break; if (prevBanners.has(cities[i].id) && popScore[i] >= floor && ok(i)) place(i, false, false, true); }
+    for (const i of popOrder) { if (shown >= K2 || popScore[i] < floor) break; if (prevBanners.has(cities[i].id) && !keySet.has(i) && ok(i)) place(i, false, false); }
     for (const i of keyOrder) {
       if (shown >= K) break;
       if (popScore[i] < floor) continue;
-      const c = cities[i]; if (done.has(c.id)) continue;
-      const own = map.townOwner?.(c.id);
-      if (own ? own !== c.id : M?.byId.get(c.id)?.in) continue;
-      if (isSpill(c.id) || (view.isCityDimmed(c.id) && hp < 14)) continue;
-      if (F.areaSet && hp >= 11 && F.areaSet.has(c.hx) && own !== c.id) continue;
-      place(i, false, false, true);
+      if (ok(i)) place(i, false, false, true);
     }
     for (const i of popOrder) {
       if (shown >= K) break;
       if (popScore[i] < floor) break;
-      const c = cities[i]; if (done.has(c.id)) continue;
-      const own = map.townOwner?.(c.id);
-      if (own ? own !== c.id : M?.byId.get(c.id)?.in) continue; // co-city: drawn as part of its owner's town
-      if (isSpill(c.id)) continue;                               // spill pseudo-cities never get a banner (addendum §5)
-      if (view.isCityDimmed(c.id) && hp < 14) continue;
-      if (F.areaSet && hp >= 11 && F.areaSet.has(c.hx) && own !== c.id) continue; // absorbed in the lit area
-      place(i, false, false);
+      if (ok(i)) place(i, false, false);
     }
+    prevBanners = new Set(F.banners.map(b => b.c.id)); prevSlot = nextSlot;
     layoutUnits(ctx, view);
     for (const b of tBoxes) view.reserve(b);
   }

@@ -1,0 +1,7 @@
+{
+  "name": "romaciv-trailer",
+  "private": true,
+  "type": "module",
+  "scripts": { "render": "node record.mjs" },
+  "devDependencies": { "puppeteer-core": "^24.0.0" }
+}

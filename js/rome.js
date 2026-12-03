@@ -1610,8 +1610,12 @@ function evict() {
   if (tileMP <= MP_BUDGET) return;
   const t = now();
   const arr = [...tiles.entries()].sort((a, b) => a[1].t - b[1].t);
-  for (const [k2, e] of arr) { if (tileMP <= MP_BUDGET) break; if (t - e.t < KEEP_MS) continue; tiles.delete(k2); tileMP -= e.mp; }
+  for (const [k2, e] of arr) { if (tileMP <= MP_BUDGET) break; if (t - e.t < KEEP_MS) continue; tiles.delete(k2); tileMP -= e.mp; freeCv(e.cv); }
 }
+/** Releases a canvas's backing store now (WebKit counts canvases against a global limit until they are collected). */
+function freeCv(cv) { try { if (cv) { cv.width = 0; cv.height = 0; } } catch { /* detached */ } }
+/** Drops every cached sub-tile (map.js calls it when the browser refuses a new 2D context). */
+export function releaseMemory() { for (const e of tiles.values()) freeCv(e.cv); tiles.clear(); tileMP = 0; }
 function tileRange(view, L, marginPx = 0) {
   const kT = G.kOfLevel(L), TW = TS / kT, k = view.k, W = view.width, H = view.height;
   const vx0 = view.cx - W / 2 / k - marginPx / k, vx1 = view.cx + W / 2 / k + marginPx / k, vy0 = view.cy - H / 2 / k - marginPx / k, vy1 = view.cy + H / 2 / k + marginPx / k;

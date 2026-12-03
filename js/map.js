@@ -460,6 +460,10 @@ export function createMap(container, RC) {
   const tileLast = new Map();                 // id (with prefix) → key of the last painted tile (scaled fallback)
   const cacheDev = [0, 0];                    // device pixels held: [tiles, minis + medallions]
   const CACHE_CAP = [24e6, 12e6];             // v7: [tiles ≤ 220 dev px radius, close-zoom tiles]
+  // Releases a canvas's backing store now. WebKit (Safari) counts every canvas against a global memory limit until it is
+  // garbage-collected and, past it, refuses new 2D contexts: tiles then come out blank (navy) or without sprites (flat
+  // hexes) and Rome disappears. Evicted canvases are therefore shrunk to 0 × 0 at once.
+  const freeCanvas = cv => { try { if (cv) { cv.width = 0; cv.height = 0; } } catch { /* detached */ } };
   const paintLog = [];                        // paint times (ms) for map.perf()
   let townsVer = 0;
   const warned = new Set();
@@ -667,7 +671,18 @@ export function createMap(container, RC) {
     const b = small ? 1 : 0; if (cacheDev[b] <= CACHE_CAP[b]) return;
     const now = performance.now();
     const arr = [...tileCache.entries()].filter(([, v]) => v.small === small && now - v.used > 500).sort((a, b2) => a[1].used - b2[1].used);
-    for (const [k, v] of arr) { if (cacheDev[b] <= CACHE_CAP[b] * 0.85) break; tileCache.delete(k); cacheDev[b] -= v.dev; }
+    for (const [k, v] of arr) { if (cacheDev[b] <= CACHE_CAP[b] * 0.85) break; tileCache.delete(k); cacheDev[b] -= v.dev; freeCanvas(v.cv); }
+  }
+  /** Enforces the town-tile caps after a frame (cachePut never evicts entries used in the last 500 ms, so a fast zoom
+   *  through many radius buckets could leave the caches far over their caps): evicts anything not used in this frame. */
+  function sweepTownCache() {
+    if (cacheDev[0] <= CACHE_CAP[0] && cacheDev[1] <= CACHE_CAP[1]) return;
+    const now = performance.now();
+    const arr = [...tileCache.entries()].filter(([, v]) => now - v.used > 120).sort((a, b2) => a[1].used - b2[1].used);
+    for (const [k, v] of arr) {
+      const b = v.small ? 1 : 0; if (cacheDev[b] <= CACHE_CAP[b] * 0.85) continue;
+      tileCache.delete(k); cacheDev[b] -= v.dev; freeCanvas(v.cv);
+    }
   }
   function cacheGet(key) { const e = tileCache.get(key); if (e) e.used = performance.now(); return e ? e.cv : null; }
   /** Highest zoom step ≤ L at which the tile stays ≤ 1600 device px wide (deeper zooms scale it up). */
@@ -824,6 +839,7 @@ export function createMap(container, RC) {
     frameQueued = false;
     if (staticDirty) { staticDirty = false; const t0 = performance.now(); renderStatic(); perf.frames.push(performance.now() - t0); if (perf.frames.length > 400) perf.frames.shift(); }
     renderDynamic();
+    sweepTownCache();
   }
 
   function worldTransform(c) { c.setTransform(dpr * view.k, 0, 0, -dpr * view.k, dpr * (W / 2 - view.cx * view.k), dpr * (H / 2 + view.cy * view.k)); }
@@ -861,10 +877,15 @@ export function createMap(container, RC) {
     const max = Math.max(24, Math.ceil(keep * 2.4) + 8);
     if (tiles.size <= max) return;
     // the coarsest cached level is kept (few tiles): it is the LOD placeholder under any later zoom / flyTo
+    // (at most 12 of them: past that the oldest go too)
     let minL = Infinity; for (const t of tiles.values()) if (t.L < minL) minL = t.L;
-    const arr = [...tiles.entries()].filter(e => e[1].L !== minL).sort((a, b) => a[1].used - b[1].used);
-    for (let k = 0; k < arr.length && tiles.size > max; k++) { pool.push(arr[k][1].c); tiles.delete(arr[k][0]); }
-    if (pool.length > 8) pool.length = 8;
+    let nMin = 0; for (const t of tiles.values()) if (t.L === minL) nMin++;
+    const arr = [...tiles.entries()].filter(e => e[1].L !== minL || nMin > 12).sort((a, b) => a[1].used - b[1].used);
+    for (let k = 0; k < arr.length && tiles.size > max; k++) {
+      if (arr[k][1].L === minL) { if (nMin <= 12) continue; nMin--; }
+      pool.push(arr[k][1].c); tiles.delete(arr[k][0]);
+    }
+    while (pool.length > 8) freeCanvas(pool.pop());
   }
   function ensureTile(L, tx, ty, ver) {
     const key = `${L}|${tx}|${ty}`; let t = tiles.get(key);
@@ -940,6 +961,18 @@ export function createMap(container, RC) {
     evict(need.length);
     return missing > 0;
   }
+  /** Canvas memory exhausted: drop every rebuildable cache (base tiles except those on screen, town tiles, Rome). */
+  function releaseCanvasMemory() {
+    warnOnce('canvasMem', '[map] canvas memory exhausted: caches flushed');
+    for (const v of tileCache.values()) freeCanvas(v.cv);
+    clearTileCache();
+    const keep = new Set(); const L = levelOf(view.k), [ax, bx, ay, by] = tileRange(L);
+    for (let tx = ax; tx <= bx; tx++) for (let ty = ay; ty <= by; ty++) keep.add(`${L}|${tx}|${ty}`);
+    for (const [k, t] of tiles) if (!keep.has(k)) { freeCanvas(t.c); tiles.delete(k); }
+    while (pool.length) freeCanvas(pool.pop());
+    try { ROME?.releaseMemory?.(); } catch { /* optional */ }
+    invalidate();
+  }
   let prefetchQueued = false;
   function schedulePrefetch() {
     if (prefetchQueued) return; prefetchQueued = true;
@@ -992,7 +1025,8 @@ export function createMap(container, RC) {
   }
   /* ---------- rendu d'une tuile ---------- */
   function renderTile(cv, L, tx, ty) {
-    const c = cv.getContext('2d');
+    let c = cv.getContext('2d');
+    if (!c) { releaseCanvasMemory(); c = cv.getContext('2d'); if (!c) throw new Error('[map] no 2D context (canvas memory)'); }
     const kT = kOfLevel(L), hp = SPACING * kT, TW = TS / kT;
     const x0 = tx * TW, y0 = ty * TW, x1 = x0 + TW, y1 = y0 + TW;
     const wt = () => c.setTransform(kT * dpr, 0, 0, -kT * dpr, -x0 * kT * dpr, y1 * kT * dpr);
@@ -1223,6 +1257,7 @@ export function createMap(container, RC) {
     c.fillStyle = grad; c.fillRect(0, 0, W, H);
     const pending = drawTiles(c);
     lastHits = [];
+    placedPrev = placedNow; placedNow = new Map();
     F = { hp, boxes: [], hits: lastHits, clusterCity: new Map(), townDrawn: new Map(), townWonders: new Set(), pending: false, visHexes: null, poiUsed: new Map() };
     const LV = layerView();
     const all = [...BUILTIN, ...[...overlays.entries()].map(([id, fn]) => ({ id, z: 48, draw: fn, overlay: true })), ...layers.values()].sort((a, b) => a.z - b.z);
@@ -1265,6 +1300,26 @@ export function createMap(container, RC) {
   // town labels may sit on their own town (citylayer reserves town cores, flagged .town, for the other layers)
   function collidesNoTown(b) { for (const o of F.boxes) if (!o.town && b.x < o.x + o.w && b.x + b.w > o.x && b.y < o.y + o.h && b.y + b.h > o.y) return true; return false; }
   function collides(b) { for (const o of F.boxes) if (b.x < o.x + o.w && b.x + b.w > o.x && b.y < o.y + o.h && b.y + b.h > o.y) return true; return false; }
+  // Label hysteresis: greedy placement re-solved every frame made labels blink while the camera moved (a sub-pixel shift
+  // flips which of two neighbours wins). A keyed item placed last frame (incumbent) only yields to unkeyed boxes and
+  // other incumbents; a newcomer also yields to where last frame's incumbents stood (centre in world units, size in px).
+  let placedPrev = new Map(), placedNow = new Map();
+  const ovl = (b, o) => b.x < o.x + o.w && b.x + b.w > o.x && b.y < o.y + o.h && b.y + b.h > o.y;
+  function blockedK(b, key, noTown) {
+    const inc = placedPrev.has(key);
+    for (const o of F.boxes) { if ((noTown && o.town) || (inc && o.nw)) continue; if (ovl(b, o)) return true; }
+    if (!inc) for (const [k, p] of placedPrev) {
+      if (placedNow.has(k)) continue;
+      const [sx, sy] = toScreen(p.x, p.y);
+      if (ovl(b, { x: sx - p.w / 2, y: sy - p.h / 2, w: p.w, h: p.h })) return true;
+    }
+    return false;
+  }
+  function claimK(b, key) {
+    b.nw = !placedPrev.has(key); F.boxes.push(b);
+    const [x, y] = toWorld(b.x + b.w / 2, b.y + b.h / 2); placedNow.set(key, { x, y, w: b.w, h: b.h });
+  }
+  const placeK = (b, key, noTown) => { if (blockedK(b, key, noTown)) return false; claimK(b, key); return true; };
   function visibleHexes(marginHex = 1) {
     if (F.visHexes && marginHex === 1) return F.visHexes;
     const m = marginHex * SPACING;
@@ -1466,7 +1521,7 @@ export function createMap(container, RC) {
     for (const l of labels) {
       if (n >= nMax) break;
       if (!l.text || !inView(l.x, l.y, 0)) continue;
-      if (TA.drawMonLabel(c, l.text, l.x, l.y, collidesNoTown, b => F.boxes.push(b), { mark: l.mark, color: l.color, leader: l.leader ?? 6 })) n++;
+      if (TA.drawMonLabel(c, l.text, l.x, l.y, b => blockedK(b, 'm:' + l.text, true), b => claimK(b, 'm:' + l.text), { mark: l.mark, color: l.color, leader: l.leader ?? 6 })) n++;
     }
     if (bob && !bobTimer) bobTimer = setTimeout(() => { bobTimer = 0; invalidate(); }, 120);
   }
@@ -1569,7 +1624,7 @@ export function createMap(container, RC) {
       if (!((t === 1 && hp >= 90) || (t === 2 && hp >= 170))) continue;
       const s = name.length > 30 ? name.slice(0, 28) + '…' : name;
       const w = c.measureText(s).width, b = { x: sx + r + 2, y: sy - 7, w: w + 4, h: 14 };
-      if (collides(b)) continue; F.boxes.push(b);
+      if (!placeK(b, 'p' + i)) continue;
       c.lineWidth = 3; c.strokeStyle = 'rgba(12,9,7,.8)'; c.strokeText(s, sx + r + 4, sy);
       c.fillStyle = '#f2e6c8'; c.fillText(s, sx + r + 4, sy);
     }
@@ -1603,8 +1658,7 @@ export function createMap(container, RC) {
         const P = cv.plateTxt, fs = P.fs; c.font = `600 ${fs}px Cinzel, "Palatino Linotype", Georgia, serif`;
         const pw = c.measureText(P.name).width + 10, ph = P.ph, px2 = sx - pw / 2, py2 = sy + P.dy * s2;
         const b = { x: px2 - 1, y: py2 - 1, w: pw + 2, h: ph + 2 };
-        if (!collides(b)) {
-          F.boxes.push(b);
+        if (placeK(b, 'l:' + lm.key)) {
           c.globalAlpha = a; c.fillStyle = 'rgba(24,18,12,.9)'; c.fillRect(px2, py2, pw, ph); c.lineWidth = 1; c.strokeStyle = '#c9974a'; c.strokeRect(px2 + 0.5, py2 + 0.5, pw - 1, ph - 1);
           c.fillStyle = '#f6e3a6'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(P.name, sx, py2 + ph / 2 + 0.5); c.globalAlpha = 1;
         }
@@ -1633,7 +1687,7 @@ export function createMap(container, RC) {
       const sz = clamp(14 + hp * 0.3, 16, 20), aTop = clamp((hp - 4) / 1.2, 0, 1) * (lens ? 0.85 : 1);
       for (const { o, sx, sy } of top) {
         const x = sx + sz * 0.55, y = sy - sz * 0.8, b = { x: x - sz / 2, y: y - sz / 2, w: sz, h: sz };
-        if (collides(b)) continue; F.boxes.push(b);
+        if (!placeK(b, 'w:' + o.w.id)) continue;
         const th = TA.wonderThumb(o.w, sz, dpr);
         c.globalAlpha = aTop; c.drawImage(th, x - th.cx, y - th.cy, th.cssW, th.cssH); c.globalAlpha = 1;
         lastHits.push({ x, y, r: sz * 0.6, kind: 'wonder', id: o.w.id, obj: o.w });
@@ -1643,7 +1697,7 @@ export function createMap(container, RC) {
         c.globalAlpha = clamp((hp - 9) / 3, 0, 1) * (lens ? 0.85 : 1);
         for (const { o, sx, sy } of rest) {
           const x = sx + r * 1.1, y = sy - r * 1.2, b = { x: x - r, y: y - r, w: 2 * r, h: 2 * r };
-          if (collides(b)) continue; F.boxes.push(b);
+          if (!placeK(b, 'w:' + o.w.id)) continue;
           TA.starMedallion(c, x, y, r);
           lastHits.push({ x, y, r: r + 3, kind: 'wonder', id: o.w.id, obj: o.w });
         }
@@ -1673,7 +1727,7 @@ export function createMap(container, RC) {
       const name = TA.wonderName(v.o.w), fs = 10;
       c.font = `600 ${fs}px Cinzel, "Palatino Linotype", Georgia, serif`;
       const w = c.measureText(name).width, y = v.sy + size * 0.18, b = { x: v.sx - w / 2 - 3, y: y - 1, w: w + 6, h: fs + 4 };
-      if (collides(b)) continue; F.boxes.push(b);
+      if (!placeK(b, 'wn:' + v.o.w.id)) continue;
       c.textAlign = 'center'; c.textBaseline = 'top'; c.lineJoin = 'round'; c.lineWidth = 3; c.strokeStyle = 'rgba(12,9,7,.8)'; c.strokeText(name, v.sx, y);
       c.fillStyle = '#f6e3a6'; c.fillText(name, v.sx, y);
     }
@@ -1749,9 +1803,9 @@ export function createMap(container, RC) {
       if (hp >= 48) {
         const t = leg ? o.u.name.replace(/^Legio /, 'Leg. ') : o.u.name;
         const tw2 = c.measureText(t).width, b = { x: x - tw2 / 2 - 2, y: y + size * 0.22, w: tw2 + 4, h: 13 };
-        if (collides(b)) continue;
+        if (!placeK(b, 'u:' + o.u.id)) continue;
         c.lineWidth = 3; c.strokeStyle = 'rgba(12,9,7,.85)'; c.strokeText(t, x, y + size * 0.22);
-        c.fillStyle = leg ? '#f2cf6b' : '#dfe8f0'; c.fillText(t, x, y + size * 0.22); F.boxes.push(b);
+        c.fillStyle = leg ? '#f2cf6b' : '#dfe8f0'; c.fillText(t, x, y + size * 0.22);
       }
     }
   }
@@ -1776,7 +1830,7 @@ export function createMap(container, RC) {
       const w = c.measureText(v.name).width, ca = Math.abs(Math.cos(v.ang)), sa = Math.abs(Math.sin(v.ang));
       const bw = w * ca + 14 * sa, bh = w * sa + 14 * ca;
       const b = { x: sx - bw / 2, y: sy - bh / 2, w: bw, h: bh };
-      if (collides(b)) continue; F.boxes.push(b);
+      if (!placeK(b, 'v:' + v.name)) continue;
       c.save(); c.translate(sx, sy); c.rotate(v.ang);
       c.lineWidth = 3.2; c.strokeStyle = 'rgba(30,18,8,.85)'; c.strokeText(v.name, 0, -1);
       c.fillStyle = '#f3dcaa'; c.fillText(v.name, 0, -1); c.restore();
@@ -1941,8 +1995,7 @@ export function createMap(container, RC) {
       const bw = tw + (banner ? 12 : 0) + sw, bh = fs + (banner ? 7 : 2);
       const bx = L.sx - bw / 2, by = L.sy + L.r + 3;
       const box = { x: bx - 2, y: by - 1, w: bw + 4, h: bh + 2 };
-      if (!L.force && collides(box)) continue;
-      boxes.push(box);
+      if (L.force) boxes.push(box); else if (!placeK(box, 'c:' + cc.id)) continue;
       draws.push(() => {
         c.globalAlpha = L.dim ? 0.4 : 1;
         c.textBaseline = 'middle';

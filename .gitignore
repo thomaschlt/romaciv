@@ -1,1 +1,3 @@
 .DS_Store
+trailer/node_modules/
+trailer/out/
