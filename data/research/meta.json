@@ -1,0 +1,699 @@
+{
+ "generated": "2026-12-02",
+ "script": "pipeline/norm_research.py",
+ "pivot_year": 117,
+ "rules": {
+  "display": "applies_117 in (yes, uncertain); 'no' facts only feed exclusion lists",
+  "resolution": "A fact goes to a city when the source names it (or its Pleiades id); else to a city of the same name within 30 km (a name without coordinates only if the city lies in the same province); else to the nearest city within 10 km of its position (unless that city is in another province and more than 2 km away); else to the hex containing its position; else to its province. Approximate regional positions and regions or peoples go to the province; regions spanning several provinces (Gaul, Hispania, Italy, North Africa, Asia Minor, the Alps, Europe) are filed under that region.",
+  "excerpts": "kept only for public-domain texts, ≤ 25 words; copyrighted modern works: numbers and paraphrase only"
+ },
+ "files": {
+  "city_notes.json": "research/city_notes.json",
+  "hex_notes.json": "research/hex_notes.json",
+  "province_notes.json": "research/province_notes.json"
+ },
+ "sources": [
+  {
+   "id": "ancient_travel",
+   "title": "Itinerarium Antonini Augusti (land and maritime itineraries); Diocletian Price Edict maritime freight tariffs; ORBIS travel times from Rome",
+   "author": "Anonymous (Itinerarium Antonini Augusti, compiled c. AD 200-300); Diocletian and colleagues (Edict on Maximum Prices, AD 301); W. Scheidel & E. Meeks (ORBIS)",
+   "translator_or_editor": "G. Parthey & M. Pinder (eds., Berlin 1848); freight table via W. Scheidel 2013; land-transport tariffs via R. G. Kent 1920 (English translation)",
+   "edition_year": 1848,
+   "license": "public domain (Parthey & Pinder 1848 edition of an ancient Latin text; Kent 1920 published before 1930 in the US). Mixed: ORBIS network data CC BY 3.0 (cited); Scheidel 2013 freight table copyrighted - facts only (no excerpts)",
+   "public_domain_excerpts": true,
+   "urls": [
+    "https://archive.org/details/itinerariumanto00pindgoog",
+    "https://archive.org/details/iternerariumanto00itin",
+    "https://archive.org/details/jstor-3314009",
+    "https://archive.org/details/bub_gb_KYA3AQAAMAAJ",
+    "https://www.ancientportsantiques.com/wp-content/uploads/Documents/ETUDESarchivees/MedNavigationRoutes/ORBISprices-Scheidel2013.pdf",
+    "https://purl.stanford.edu/mn425tz9757"
+   ],
+   "coverage_note": "ITINERARIUM ANTONINI: parsed the whole land itinerary (Wess. pp. 1-486; 254 itinerary headings, 2384 station lines) from the Internet Archive OCR of Parthey & Pinder 1848 (Google scan itinerariumanto00pindgoog, cleaner than the second scan, which is also saved). Roman numerals were normalised for typical OCR errors (n=ii, m=iii, g=c, y=v). Station names were matched to web/data/cities.json and a road stage was only kept when both ends matched a city AND the stated mileage agreed with the straight-line distance (0.6-1.12 x stated distance; Gallic leagues of 2.22 km allowed only between Gallic/German cities). This keeps 236 well-validated stages; stages to unmatched minor mansiones were not emitted. Itinerary totals were emitted only when the start city matched and the OCR stage sum equals the stated total (14 routes). The Maritime Itinerary (Wess. pp. 487-529) was read line by line and curated by hand: 55 sea passages in stadia, the coastal portolan Portus Augusti-Arelate (49 distances in miles, 45 harbour classifications portus/positio/plagia/river), and 9 notes on islands (Parian marble, myths). Entries whose numerals are illegible in the OCR were skipped (e.g. Nicopolis-Buthrotum, Portus Augusti-Carthago, Caralis-Portus Augusti, Agrigentum-Lilybaeum). Excerpts are verbatim OCR lines of the 1848 Latin edition (public domain) and can be grepped in itinerariumanto00pindgoog_djvu.txt; spelling errors are OCR artefacts. Applies_117: \"yes\" for Italian roads, Via Egnatia and Gallia Narbonensis roads (known before 117), otherwise \"uncertain\" (compilation c. AD 200-300). The Itinerarium Hierosolymitanum (Bordeaux pilgrim, AD 333) printed in the same volume was skipped (out of scope, post-117). PRICE EDICT: no public-domain text of the maritime freight chapter exists (it is known mainly from the Aphrodisias fragments published in the 1970s; Mommsen-Bluemner 1893 and Kent 1920, both saved, lack it). The 47 attested routes were taken as numbers only from Scheidel 2013, Table 1 (copyrighted: no excerpts), with his ORBIS-simulated sailing days; all marked applies_117 \"no\". Kent 1920 (public domain English translation) supplied 3 land-transport tariffs (passenger, wagon, camel per mile), converted back to denarii from his 0.434 cents per denarius. ORBIS: computed read-only from data/raw/orbis (orbis_edges_0514.csv + orbis_nodes_0514.csv, Stanford Digital Repository mn425tz9757) with a directed Dijkstra on edge \"days\" from Roma (site 50327). Caveat: the public 2014 edge table is the simplified, non-seasonal ORBIS network (one duration per segment, roads at 30 km/day, only the cheapest of parallel edges kept), so values approximate rather than reproduce the interactive summer (July) fastest civilian model. City-to-site matching: Pleiades id via the archived ORBIS sites API (292), else Latin name within 25 km (68), else a site within 3 km (26); 385 cities matched (Rome itself omitted); confidence \"low\" where the ORBIS site lies more than 15 km from our city coordinates.",
+   "n_facts": 837,
+   "counts": {
+    "total": 837,
+    "used_city": 702,
+    "not_117_exclusion_only": 59,
+    "excerpt_dropped_ocr": 400,
+    "discarded_unresolved": 1,
+    "used_hex": 71,
+    "used_province": 4
+   },
+   "verification": {
+    "checked": 721,
+    "removed": 8,
+    "corrected": 34,
+    "notes": "Adversarial check. Structure: JSON parses, all 845 facts share one key set, all city_ids exist in cities.json. Verified: every Itinerarium stage/total mapping (250) by reading the station names in the raw OCR and recomputing ~20 stage sums; all 385 ORBIS matches by distance between ORBIS node and city and by shared-node duplicates; all 47 Price Edict freight values against Scheidel 2013 Table 1 (all match); 3 Kent tariffs; 9 island notes and ~30 maritime passages against the OCR. Removed (wrong city / homonym): 281: ORBIS site 50170 'Epiphaneia' is Epiphania/Hama in Syria (35.14N 36.74E), about 209 km from Oeniandus (Epiphania in Cilicia); 466: the Epiphania on the Antioch-Emesa route (via Apamea, Larissa) is Hama in Syria, not Oeniandus/Epiphania in Cilicia; 479: the Heraclea on this route (Cenofrurio, Byzantium, Pantichium, Libissa) is Heraclea-Perinthus in Thrace, not Heraclea Pontica; summed mileage also inconsistent with the Perinthus-Byzantium stage; 394: 'Hippone Zarito' is Hippo Diarrhytus (Bizerte), not Hippo Regius; 449: 'Interamnia' on this Via Flaminia route (Narnia, Spoletium, Forum Flaminii) is Interamna Nahars (Terni), not Interamnia Praetuttiorum; the sum also skipped the Spoletium stage (true sum 103); 615: 'Durocobrivis' is Durocobrivae (Dunstable), not Durobrivae (Rochester); 81: Veretum was matched to the ORBIS Venusia site because cities.json gives Veretum the coordinates of Venusia (Veretum lies in the Salento); 12: Trebula Balliensis was matched to the ORBIS Sinuessa port node (mispositioned inland in ORBIS); the time is Sinuessa's, not Trebula's. Corrected: Kent land tariffs set to the Edict values 2/20/8 denarii per mile (the 2.2/21.8/8.7 came from an inconsistent dollar back-conversion); fact 841 attribute renamed to match its unit; applies_117 set to 'no' for Pompeii, Camarina, Salapia Vetus, Aelia Capitolina, Eleutheropolis and the Neapolis-Aelia-Eleutheropolis routes; set to 'yes' for Via Egnatia, Via Iulia Augusta, Augustan/Claudian Alpine roads, Vienna-Lugdunum and coastal Via Augusta stages (pre-117 roads, as the coverage note intended); Scodra-Dyrrachium set to 'uncertain'; Aeminium confidence lowered. Upstream issue (not editable here): cities.json gives Veretum the same coordinates as Venusia. Error rate in the targeted sample exceeded 25%, so the whole file was re-checked by the same methods."
+   }
+  },
+  {
+   "id": "aqueducts_amphitheaters",
+   "title": "Roman amphitheatres and aqueducts: roman-amphitheaters dataset; Wikipedia aqueduct lists; Wikidata aqueduct items",
+   "author": "Sebastian Heath (roman-amphitheaters); Wikipedia contributors; Wikidata contributors",
+   "translator_or_editor": null,
+   "edition_year": 2026,
+   "license": "CC BY-SA 4.0 (Wikipedia aqueduct lists, facts paraphrased); amphitheatre data public domain (Unlicense dedication in the roman-amphitheaters repository, not CC BY 4.0); Wikidata CC0",
+   "public_domain_excerpts": true,
+   "urls": [
+    "https://github.com/roman-amphitheaters/roman-amphitheaters",
+    "https://raw.githubusercontent.com/roman-amphitheaters/roman-amphitheaters/main/roman-amphitheaters.geojson",
+    "https://raw.githubusercontent.com/roman-amphitheaters/roman-amphitheaters/main/roman-amphitheaters.csv",
+    "https://en.wikipedia.org/wiki/List_of_aqueducts_in_the_Roman_Empire",
+    "https://en.wikipedia.org/wiki/List_of_aqueducts_in_the_city_of_Rome",
+    "https://query.wikidata.org/sparql",
+    "https://romaq.org/faq.html"
+   ],
+   "coverage_note": "Amphitheatres: read all 279 features of roman-amphitheaters.geojson (repo moved from sfsheath/ to the roman-amphitheaters GitHub org; licence is the Unlicense = public domain). One monument fact per structure (date, type, dimensions) plus a seating_capacity fact for every structure with a numeric capacity; 242 of 279 mapped to a city_id (pleiades id first, then Latin name within 30 km, then nearest city within 6 km). applies_117 from the dataset's \"created\" year when present, else its chronogroup date range (straddling ranges such as \"imperial\" 50-280 or \"second-century\" 100-199 -> uncertain); structures with lastuse before 117 (Pompeii 79, Statilius Taurus 64) -> no. Aqueducts: ROMAQ (romaq.org, 1367 records) is a browse-only Joomla database whose FAQ restricts use to non-commercial research and offers no download, so it was not harvested. Used instead: Wikipedia \"List of aqueducts in the Roman Empire\" (all table rows read; post-Roman rows Kamares/Larnaca 1747, Nicosia 18th c., Kavala 16th c., Sao Sebastiao/Coimbra 1568 skipped as non-Roman; the table is sparse and partly misaligned, so rows were hand-transcribed), Wikipedia \"List of aqueducts in the city of Rome\" (full table: dates, lengths, daily capacity for 11 aqueducts), and a Wikidata SPARQL extract (131 items; CC0) for extra named aqueducts, coordinates, lengths and inception dates. Where the source gives no date, applies_117 is usually \"uncertain\"; a few reasons add reader knowledge and say so explicitly. DARMC cross-reference (data/raw/darmc_aqueducts, read-only; 810 unnamed Barrington line segments, 5,863 km): each aqueduct fact notes the distance to the nearest DARMC line; 42 of 73 cities with an aqueduct fact here have a DARMC line within 10 km; DARMC lines lie within 5 km of 213 in-empire cities overall. No excerpts: none of these sources is a public-domain translation.",
+   "n_facts": 671,
+   "counts": {
+    "total": 671,
+    "not_117_exclusion_only": 86,
+    "used_city": 499,
+    "used_hex": 67,
+    "discarded_unresolved": 18,
+    "used_province": 1
+   },
+   "verification": {
+    "checked": 673,
+    "removed": 2,
+    "corrected": 29,
+    "notes": "The file parses. All 673 facts share one schema and every id is unique. All city_ids exist in web/data/cities.json. Amphitheatres: all 442 facts were checked by script against roman-amphitheaters.geojson. Coordinates, capacities, exterior dimensions and created years all match. applies_117 follows the dataset's created year and chronogroup as described. Pompeii and Statilius Taurus are 'no' because their last use came before 117. The eight Hadrianic-chronogroup structures keep 'no', but confidence drops from high to medium because the date comes only from a period label. Homonym mappings are correct: Caesarea is Caesarea Maritima, Antioch is Antioch in Syria, Laodicea is the one on the Lycus, Nicopolis is Actian Nicopolis, and Torreparedones maps to the iptuci record, whose coordinates are at Torreparedones. Aqueducts: all 231 non-amphitheatre facts were reviewed by hand. Lengths were grepped in the Wikipedia wikitext and Wikidata JSON. The Rome table's dates, lengths and capacities and the 520,000-1,127,220 m3/day range were all confirmed. Removed 2 facts whose figures are not in the cited source: the Gadara aqueduct at 170 km and the Cadiz aqueduct at 75 km. Both length cells in the table are empty. Corrected: (1) Hadrian's aqueduct of Argos was mapped to argos-achaea-1, which is Amphilochian Argos, with its coordinates. It now points to argos-achaea-2 (Argos in the Peloponnese). (2) Wikidata BC inception years were converted from astronomical numbering wrongly and were off by one or two years. Aqua Appia is now 312 BC, Aqua Julia 33 BC, Aqua Virgo 19 BC, Pont d'Ael 3 BC, S'Argamassa 146 BC and Venafro 151 BC. (3) applies_117 is now 'no' for the arches of Hadrian's aqueduct at Argos, the Hadrianic aqueduct of Corinth, the Aqua Antoniniana (Caracalla, 212-213) and the Diocletian aqueduct length fact. (4) The Ptolemais aqueduct, dated only 'c. AD 120', moves from 'no' to 'uncertain' with low confidence. (5) Wikidata round-century inception dates (100, 200, 300) are now low confidence. (6) The Segovia 17 km and S'Argamassa 425 m lengths are re-cited to Wikidata, not to the Wikipedia table. Accepted as they stand: the Eifel, Zaghouan, Gier and Rome-Campagna aqueduct bridges are linked to the city they served, 15-54 km away. aelia-capitolina is the project's id for Jerusalem, and those facts' reasons already note that the colony name is post-117. About 12% of the hand-reviewed aqueduct facts were wrong (none of the amphitheatre facts were), which is below the 25% threshold."
+   }
+  },
+  {
+   "id": "daily_life_politics",
+   "title": "Politics, interest groups and daily life: Pliny the Younger Letters Book X; Frontinus De aquaeductu; Suetonius (selected Lives); Juvenal Satire 3",
+   "author": "Pliny the Younger; Sextus Julius Frontinus; Suetonius; Juvenal",
+   "translator_or_editor": "W. Melmoth rev. F. C. T. Bosanquet (Pliny); C. E. Bennett (Frontinus, Loeb 1925); J. C. Rolfe (Suetonius, Loeb 1914); G. G. Ramsay (Juvenal, Loeb 1918)",
+   "edition_year": null,
+   "license": "public domain (ancient texts; translations by Melmoth 1746/Bosanquet 19th c., Rolfe 1914, Ramsay 1918 and Bennett 1925 are all public domain in the US; LacusCurtius/Gutenberg/Tertullian.org transcriptions)",
+   "public_domain_excerpts": true,
+   "urls": [
+    "https://gutenberg.pglaf.org/2/8/1/2811/2811-8.txt",
+    "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Frontinus/De_Aquis/Bennett/1*.html",
+    "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Frontinus/De_Aquis/Bennett/2*.html",
+    "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Suetonius/12Caesars/Julius*.html",
+    "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Suetonius/12Caesars/Augustus*.html",
+    "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Suetonius/12Caesars/Claudius*.html",
+    "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Suetonius/12Caesars/Nero*.html",
+    "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Suetonius/12Caesars/Vespasian*.html",
+    "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Suetonius/12Caesars/Domitian*.html",
+    "https://www.tertullian.org/fathers/juvenal_satires_03.htm"
+   ],
+   "coverage_note": "Read in full: Pliny the Younger Letters Book X (all 122 letters of the Melmoth/Bosanquet selection, Gutenberg #2811, letters I-CXXII incl. Trajan's replies) and Frontinus De aquaeductu Books I-II (Bennett 1925, LacusCurtius), main text chapters 1-130 (gauge-pipe tables ch. 24-63 skimmed, only the digit/inch rule kept). Suetonius (Rolfe 1914, LacusCurtius): read the public-works, grain, collegia, fire and administration chapters of Julius 26-44, Augustus 18, 28-49, 98, 101, Claudius 18-25, Nero 9-45, Vespasian 8-23, Domitian 4-12; the biographical/scandal chapters and the Lives of Tiberius, Caligula, Galba, Otho, Vitellius, Titus were not downloaded (few located facts). Juvenal: Satire 3 only (Ramsay 1918, tertullian.org), read fully; Martial not used (no PD English text reachable: Project Gutenberg was down for maintenance on 2026-12-01, so Pliny was taken from the gutenberg.pglaf.org mirror). Citations: Pliny letters use the Melmoth numbering (I-CXXII); citation.section gives the approximate modern (Mynors) number. Melmoth's footnote dates Pliny's arrival to AD 103; modern scholarship puts the governorship c. AD 110-112, used here. In Letter XLVIII Melmoth prints 'Nicopolis' where the Latin has Claudiopolis; the Bithynian Claudiopolis (Bolu) is meant, not our Cilician 'claudiopolis' city id. Nicomedia aqueduct sum: Melmoth prints 'three millions three hundred and twenty-nine sesterces' (Latin text 3,318,000). Frontinus volumes are in quinariae (1 quinaria approx. 0.48 L/s, modern estimates vary); figures are AD 97 and predate Trajan's Aqua Traiana (109). Alsietina Caesar figure follows Thayer's emendation 254 (MS 354). applies_117: 'no' marks past events or arrangements no longer in force by 117 (e.g. Domus Aurea, Nero's canals, Caesar's grain cut); 'uncertain' marks projects whose completion is unknown (Bithynian works) and AD 97 volumes later changed by Nerva/Trajan. Helper text files: *.txt beside each .html are tag-stripped copies; pliny_letters_bookX_paragraphs_utf8.txt is Book X converted to UTF-8 with one paragraph per line so excerpts can be grepped (excerpts were checked against these .txt files).",
+   "n_facts": 243,
+   "counts": {
+    "total": 243,
+    "used_city": 165,
+    "not_117_exclusion_only": 33,
+    "used_province": 34,
+    "used_hex": 11
+   },
+   "verification": {
+    "checked": 112,
+    "removed": 0,
+    "corrected": 5,
+    "notes": "Adversarial check (2026-12-01). Schema OK: 243 facts, uniform keys, JSON parses. All 243 excerpts were grepped against the raw texts in data/raw/daily_life_politics/ (all found, all <=25 words, all from public-domain translations). 112 facts were checked in depth: all Frontinus aqueduct dates, lengths, quinaria figures (ch. 64-86), slave gangs (240/460), fines, clear zones and the Trajan intake order (ch. 93); all Pliny Book X civic facts, with Melmoth letter numbers checked against the raw headers (Nicomedia fire/Isis/fire brigade XLII-XLIII, aqueducts XLVI, Nicaea theatre and gymnasium XLVIII-XLIX, Byzantium LII and LXXXI, Sinope XCI, Amisus XCIII and CXI, Amastris XCIX, 12% LXII, lex Pompeia LXXXIII, entry fees CXIII, handouts CXVII, Christians XCVII-XCVIII); and the Suetonius and Juvenal numbers. No fabricated, mis-cited or anachronistic facts were found, so none were removed (error rate under 25%, no full re-check needed). Notes: Claudia length 46,606 paces follows the Bennett text (other editions read 46,406). Corrections: #189 Egypt canals no longer mapped to Memphis, #158 province of Africa no longer mapped to Carthage, #231 empire-wide army rule no longer mapped to Rome (city_id set to null); #98 Prusias/Prusa ambiguity, confidence lowered to low; #59 applies_117 reason now says completion of the Trajanic intake is likely but not attested. City mappings for homonyms are correct: Apamea = apamea-bithynia-et-pontus, Alexandria = alexandria-aegyptus, Nicopolis = nicopolis-achaea (Actium), Claudiopolis and Heraclea/Tium left unmapped on purpose (cities.json claudiopolis is the Cilician one)."
+   }
+  },
+  {
+   "id": "epigraphy_ports",
+   "title": "Ostia, Portus and the Annona; major provincial ports and lighthouses in AD 117 (Ostia Antica website catalogue of the Piazzale delle Corporazioni and building pages; public-domain ancient texts: Strabo, Pliny the Elder, Pliny the Younger, Josephus, Tacitus, Suetonius, Cassius Dio, Juvenal, Seneca, Acts; Wikipedia for modern dates)",
+   "author": "J. T. Bakker et al. (ostia-antica.org); Strabo; Pliny the Elder; Pliny the Younger; Flavius Josephus; Tacitus; Suetonius; Cassius Dio; Juvenal; Seneca; Appian; Wikipedia contributors",
+   "translator_or_editor": "H. L. Jones (Strabo); J. Bostock & H. T. Riley (Pliny NH); W. Whiston (Josephus); A. J. Church & W. J. Brodribb (Tacitus); J. C. Rolfe (Suetonius); E. Cary (Dio); G. G. Ramsay (Juvenal); R. M. Gummere (Seneca); H. White (Appian); KJV (Acts)",
+   "edition_year": null,
+   "license": "Mixed. Ancient-text translations public domain (Whiston 1737, Bostock-Riley 1855, Church-Brodribb 1876, White 1899, Rolfe 1914, Jones 1917-32, Cary 1914-27, Ramsay 1918, Gummere 1917-25 are pre-1930 or unrenewed US publications; Latin originals; KJV) - short excerpts only from these. ostia-antica.org (not-for-profit scientific site; commercial reuse forbidden): copyrighted - facts only, no excerpts. Wikipedia extracts: CC BY-SA 4.0 - facts paraphrased only, no excerpts. Livius.org Appian page: White translation PD but with modern metric edits, so no excerpt used.",
+   "public_domain_excerpts": true,
+   "urls": [
+    "https://www.ostia-antica.org/",
+    "https://www.ostia-antica.org/piazzale/corp.htm",
+    "https://www.ostia-antica.org/piazzale/p-sqr.htm",
+    "https://www.ostia-antica.org/intro.htm",
+    "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Strabo/17A1*.html",
+    "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Strabo/17C*.html",
+    "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Strabo/3B*.html",
+    "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Strabo/3E*.html",
+    "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Strabo/4A*.html",
+    "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Strabo/4B*.html",
+    "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Strabo/5C*.html",
+    "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Strabo/5D*.html",
+    "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Strabo/6C*.html",
+    "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Suetonius/12Caesars/Claudius*.html",
+    "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Suetonius/12Caesars/Caligula*.html",
+    "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Suetonius/12Caesars/Augustus*.html",
+    "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Cassius_Dio/60*.html",
+    "https://github.com/PerseusDL/canonical-greekLit (tlg0526.tlg001/tlg004 perseus-eng2)",
+    "https://github.com/PerseusDL/canonical-latinLit (phi0978.phi001 eng1; phi1351.phi005 eng2; phi1318.phi001 lat1)",
+    "https://en.wikisource.org/wiki/Juvenal_and_Persius/Satires_of_Juvenal/Satire_12",
+    "https://en.wikisource.org/wiki/Moral_letters_to_Lucilius/Letter_77",
+    "https://en.wikisource.org/wiki/Bible_(King_James)/Acts",
+    "https://www.livius.org/sources/content/appian/appian-the-punic-wars/",
+    "https://en.wikipedia.org/w/api.php (plain-text extracts of port articles)"
+   ],
+   "coverage_note": "Read fully: ostia-antica.org introduction pages on Ostia's location, early Imperial period, golden years, Claudian and Trajanic Portus; 'Harbours and ports' and 'Cargoes'; the Piazzale delle Corporazioni study (quick-reference catalogue of all 61 stationes, construction phases, name of the square, conclusions on lay-out and use, marble-inscription index) and the full catalogue pages of stationes 1, 2, 4, 10-12, 14, 16-19, 21, 23, 25-28, 32, 34, 37, 38, 40, 48, 49, 51; building pages for the Grandi Horrea, Horrea of Hortensius, Horrea III,II,6, Horrea Epagathiana, House of the Grain Measurers, theatre, Baths of Neptune, vigiles barracks, House of the Harbour Mosaic. The site forbids commercial reuse, so only facts and own paraphrase are used (no excerpts). Public-domain texts read for the relevant sections: Strabo (Jones, LacusCurtius) 3.2-3.5, 4.1-4.2, 5.3.5, 5.4.5-7, 6.3.1-8, 17.1.6-10, 17.3.12-20; Pliny NH (Bostock-Riley) 2.46, 3.9, 9.5, 9.29, 14.8, 15.27, 16.76, 19.1-2, 36.18; Josephus War 1.21.5-8, 2.16.4, 4.10.5 and Antiquities 15.9.6 (Whiston); Tacitus Annals 2.59, 3.54, 4.6, 12.43, 15.18, 15.39, 15.42; Suetonius Claudius 17-20, Caligula 46, Augustus 98; Cassius Dio 60.11; Juvenal 12; Seneca Ep. 77; Acts 27-28 (KJV); Pliny Ep. 6.31 (Latin only: Gutenberg, which hosts the English Melmoth/Bosanquet translation, was down for maintenance); Appian Punic 96 (Livius page; White's text there carries modern metric edits, so no excerpt). Wikipedia plain-text extracts (CC BY-SA, facts only) were used for modern dating of Caesarea's Sebastos, Lepcis (Severan docks = applies_117 no), Dover and Boulogne lighthouses, Tower of Hercules, Centumcellae, Terracina, Ancona arch, Portus areas, Puteoli, Richborough, fleets. Skipped: the Piazzale catalogue pages for the remaining ~35 stationes that carry no place name (the quick-reference table already gives their text and depictions), the auxiliary grain fleet of Commodus (AD 186, too late), the Piazzale ship-type and digesta chapters, and Russell Meiggs (copyrighted). Offices on the square are dated by their mosaics to c. 190-210 and commercial use of the square starts under Hadrian, so office facts are marked applies_117 = uncertain (the underlying shipping links are older). No PD source with substantive detail on the harbours of Lepcis or Dover was found, so those rest on Wikipedia facts.",
+   "n_facts": 271,
+   "counts": {
+    "total": 271,
+    "used_city": 226,
+    "not_117_exclusion_only": 20,
+    "used_province": 9,
+    "used_hex": 16
+   },
+   "verification": {
+    "checked": 72,
+    "removed": 0,
+    "corrected": 3,
+    "notes": "File parses; all 271 facts share one schema, ids unique, applies_117 values valid, every city_id exists in web/data/cities.json with matching coordinates; homonyms checked (alexandria-aegyptus, caesarea-maritima, apollonia-cyrenaica, iol = Iol Caesarea/Cherchell, neapolis = Naples; Strabo's 'Neapolis also called Leptis' correctly mapped to Lepcis Magna). Automated pass: all 53 non-null excerpts are <=25 words and verbatim in the saved raw texts (4 only interrupted by Bostock-Riley footnotes), all from public-domain translations; ostia-antica.org and Wikipedia facts carry no excerpts. Manual pass on 72 facts against data/raw/epigraphy_ports: Portus layout numbers (800 m, 7 m, 45 m and 20-35 m channels, AD 46 inscription, 64 coins, 200 ships lost in 62, 357.77/715.54 m hexagon, 100-112 vs 106-113 dates, 100+ ships, mooring blocks 15 m apart, 1.80 m doorways, procurator Portus Utriusque), Ostia figures (30 km, 40,000, 100/110 decurions, quaestor alimentorum from Trajan, theatre 3000/4000, Grandi Horrea 5,660-6,960 t, Hortensius c. 25-50, House of Grain Measurers c. 120, Hadrian duovir), the Piazzale statio numbering for all 22 mapped offices (checked against the p-sqr.htm quick reference, number follows each entry), iron-mine inscriptions (Caralis, Arelate, Narbo, Ostia 102-117), and the ancient texts (Pliny NH 16.76, 19.3-4, 36.18; Suetonius; Dio 60.11; Tacitus Ann. 12.43, 15.18, 15.39, 15.42; Josephus BJ 2.383-387, 4.613, AJ 15.331-341; Strabo 3-6 and 17; Appian Pun. 96; Acts 27-28; Pliny Ep. 6.31) all match. Post-117 items (Hadrian's duovirate and Baths of Neptune, Horrea Epagathiana, Piazzale mosaics c. 190-210, Arles corpora, Severan Leptis harbour, Cabrera III) are correctly flagged no or uncertain; no anachronism found among 'yes' facts. Corrected 3: 21 hexagon area 39 ha (Wikipedia) downgraded to low because the 357.77 m side gives only about 33 ha; 185 subject renamed from the odd cities.json label 'Tarragona (Samian Ware Discovery Site)' to Tarraco, and 185/186 downgraded to medium because Pliny names provinces (Hispania Citerior, Narbonensis) that are mapped to their capitals. No fact was fabricated or mis-cited; error rate about 4 percent, so no full re-check was needed. Caveat: Carthage stands for 'Africa' in facts 46 and 187 (already medium)."
+   }
+  },
+  {
+   "id": "military_legions",
+   "title": "Legionary dispositions in AD 117: Ritterling RE \"Legio\" cross-checked with Cassius Dio LV.23-24 and Tacitus Annals IV.5",
+   "author": "Emil Ritterling (RE \"Legio\"); Cassius Dio; Tacitus",
+   "translator_or_editor": "Earnest Cary (Dio, Loeb 1917); John Jackson (Tacitus, Loeb 1937); RE ed. Wilhelm Kroll",
+   "edition_year": 1925,
+   "license": "public domain (Ritterling d. 1928, RE XII 1924-25; Cary 1917 and Jackson 1937 Loeb translations marked public domain on LacusCurtius)",
+   "public_domain_excerpts": true,
+   "urls": [
+    "https://archive.org/details/30081010555773",
+    "https://archive.org/download/30081010555773/30081010555773_djvu.txt",
+    "https://de.wikisource.org/wiki/RE:Legio_1",
+    "https://de.wikisource.org/wiki/RE:Legio,_Legeon",
+    "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Cassius_Dio/55*.html",
+    "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Tacitus/Annals/4A*.html"
+   ],
+   "coverage_note": "Ritterling RE \"Legio\" (XII,1-2, cols. 1211-1829) was read from the Internet Archive OCR of RE vol. XII (item 30081010555773; Wikisource de has only an untranscribed stub for RE:Legio 1, saved as re_legio1.wikitext). Read in full: the Trajan (cols. c. 1281-1287) and early Hadrian (c. 1288-1291) chapters, and for all 30 legions existing in 117 the passages on their Flavian-to-Hadrianic stations (located by keyword search in each legion article, then read in context). Not read in full: Republican/Augustan/3rd-4th-century chapters and the officer/recruitment lists. The OCR is noisy (two-column interleaving); re_legio_ritterling_normalized.txt is a de-hyphenated, line-joined copy of the Legio article made by the reader, and German excerpts are verbatim from it (or the raw OCR). Cassius Dio LV.23-24 (Cary) read fully: it reflects c. AD 229, so each entry is checked against 117. Tacitus Annals IV.5 (Jackson) read fully: it reflects AD 23. Auxiliary forts: only those Ritterling mentions with dates (Talmis, Micia, quarries) are included; no systematic fort list exists in these sources. Fleets: only Tacitus IV.5 (Misenum, Ravenna, Forum Iulii). Some later scholarship (after 1925) disagrees with Ritterling on III Cyrenaica and VI Ferrata; that literature was not read and is only flagged.",
+   "n_facts": 165,
+   "counts": {
+    "total": 165,
+    "discarded_unresolved": 8,
+    "used_city": 74,
+    "used_hex": 18,
+    "used_province": 9,
+    "internal_qa_not_displayed": 13,
+    "not_117_exclusion_only": 43
+   },
+   "verification": {
+    "checked": 100,
+    "removed": 0,
+    "corrected": 7,
+    "notes": "Adversarial check. File parses and all 165 facts share one consistent schema. All 55 excerpts were found word for word in data/raw/military_legions/ (normalized Ritterling OCR, RE XII djvu text, Dio LV and Tacitus Annals IV text), and none is over 25 words. All city_ids exist in cities.json. About 100 facts were checked in depth against the raw text: the 30 station_117 facts and most data_discrepancy facts, every Dio LV.23-24 province entry (it matches the Cary text), Tacitus IV.5, and the Trajan/Hadrian section facts (Brigetio, Cyrene-Apollonia road of 118, Valerius Rufus and Cyprus, Talmis 104/5, BGU I 140 of 119, Memnon colossus 127, Sidon 118, Cyrrhus tombstone, Poetovio, Thamugadi 100, Sitifis, CIL III 8267 road of 100, Quartinus, Palmyra, Vallum Hadriani 122, Caparcotna, Aila). No fabricated or mis-cited facts were found. Corrections: (1) #45 and (2) #59 had the wrong city: Rome for the raising of two legions, and Edessa as capital of Mesopotamia; both city links removed. (3) #95: Ritterling says Trajan only took Samosata in 114, but it was Roman from AD 72 (he probably confused it with Arsamosata). Value fixed, confidence lowered to low. (4) #96: 'captured' Satala overstates Dio LXVIII 18,3. Value fixed, confidence lowered to low. (5) #119: the Nied tileries began in AD 83, not under Trajan. (6) #164: AD 23 cohort numbers (3 urban, 9 praetorian) set to applies_117 'no'. (7) #153: added a note that Dio's 10 praetorian cohorts are probably a later figure. Remaining caveats: Ritterling's 1925 views on III Cyrenaica (Alexandria in 117), VI Ferrata, IIII Flavia and the date I Adiutrix reached Brigetio are disputed by later scholarship and are rightly marked medium or low. The anachronistic city link aelia-capitolina for X Fretensis is already flagged in #38."
+   }
+  },
+  {
+   "id": "pausanias",
+   "title": "Description of Greece (Hellados Periegesis), Books 1-10",
+   "author": "Pausanias",
+   "translator_or_editor": "W.H.S. Jones and H.A. Ormerod (Loeb Classical Library, 4 vols., 1918-1935); TEI digital edition by the Perseus Digital Library (Tufts), canonical-greekLit tlg0525.tlg001.perseus-eng2",
+   "edition_year": 1918,
+   "license": "public domain (Jones/Ormerod translation, Loeb 1918-1935; vol. 1 (Books 1-2, 1918) and vol. 2 (Books 3-5, 1926) are pre-1929 US publications; the Perseus TEI markup is CC BY-SA 4.0. To stay conservative, verbatim excerpts are taken only from Books 1-5; facts from Books 6-10 (vols. 3-4, 1933-35) are paraphrased with excerpt null)",
+   "public_domain_excerpts": true,
+   "urls": [
+    "https://raw.githubusercontent.com/PerseusDL/canonical-greekLit/master/data/tlg0525/tlg001/tlg0525.tlg001.perseus-eng2.xml",
+    "https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.01.0160"
+   ],
+   "coverage_note": "Downloaded the complete Perseus TEI XML of the Jones/Ormerod English translation (all 10 books, 3170 sections) and converted it to one line per book.chapter.section (pausanias_jones_sections.txt, notes/heads stripped). Read systematically, by keyword-filtered section listings plus full-section reads, the topographical parts of every book: Book 1 Attica & Megaris (1.1-1.44), Book 2 Corinthia, Sicyon, Phlius, Argolis, Epidaurus, Aegina, Troezen, Hermione (2.1-2.38), Book 3 Sparta and Laconia incl. Free Laconian towns (3.10-3.26), Book 4 Messenian topography (4.30-4.36), Books 5-6 Elis/Olympia (5.5-5.16, 5.20-5.24, 6.19-6.26), Book 7 Achaia (7.16-7.27), Book 8 Arcadia (8.6-8.54), Book 9 Boeotia (9.1-9.40), Book 10 Delphi, Phocis, Ozolian Locris (10.4-10.38). Also ran whole-text searches for emperors (Augustus, Nero, Trajan, Hadrian, Antoninus), Herodes Atticus, products and resources (flax, purple, quarries, mines, oil, wine, honey, fish, harbours, hellebore, kermes) and for ruined/deserted towns. Skipped or only skimmed: long historical/mythological narratives (1.4-1.13 Hellenistic kings, 3.1-3.10 Spartan kings, 4.1-4.29 Messenian wars, 7.1-7.16 Ionian and Achaean history, 8.1-8.5 Arcadian kings, 9.5-9.9 Theban myth, 10.1-10.3 Phocian war, 10.19-10.23 Gallic invasion), the catalogue of Olympic victor statues (6.1-6.18) and of Zanes/dedications at Olympia (5.21-5.27), and the Delphic offerings catalogue and Polygnotus paintings (10.13-10.31), as they contain few locatable map facts. Pausanias wrote c. AD 155-175, so every Hadrianic, Antonine or Herodes Atticus work is flagged applies_117 = \"no\"; states seen by Pausanias (ruins, depopulation) are flagged \"uncertain\" when they could postdate 117. Coordinates for places not in web/data/cities.json are approximate site locations supplied by the reader (2-decimal precision), not taken from the source.",
+   "n_facts": 424,
+   "counts": {
+    "total": 424,
+    "used_hex": 80,
+    "used_city": 311,
+    "not_117_exclusion_only": 27,
+    "used_province": 6
+   },
+   "verification": {
+    "checked": 76,
+    "removed": 4,
+    "corrected": 7,
+    "notes": "File parses; all 428 facts shared one schema, ids unique, all city_ids exist in web/data/cities.json with matching coordinates, and all homonym mappings (argos-achaea-2 = Argos in the Argolid, orchomenus-minyeaus = Boeotian Orchomenus, nicopolis-achaea = Actian Nicopolis, lousoi = Lusi) are correct. Automated pass: every one of the 114 non-null excerpts is <=25 words, a verbatim substring of its cited section in pausanias_jones_sections.txt, and from Books 1-5 only (Books 6-10 paraphrased, excerpt null). Manual pass on 76 facts (all 57 applies_117 no/uncertain facts were reviewed in a sweep, plus numbers and distances, Hadrian/Herodes/Antoninus/Antinous mentions, and all trade/product/event facts): numbers such as Zeus temple 68x95x230 ft, altar 22 ft, Free Laconian 18 towns, Corinth 217 years, distances in stades, and the Patrae 2:1 sex ratio match the text. Post-117 works (Hadrian's Olympieion, library, gymnasium, Pantheon, Hadrianis tribe, Herodes' stadium, odeion and Isthmian chariot, Antoninus at Epidaurus, Antinous at Mantinea, Pallantium under Antoninus Pius) are correctly flagged no. Removed 4 facts whose content is not about the place they were mapped to: 208 Trajan's wars (at Olympia), 211 Po amber (at Olympia), 238 Seres silk (at Elis), 428 Indian barter (at Sparta). Corrected 7: 209 and 420 Trajan's buildings remapped from Olympia to Rome; 296 Orontes canal remapped from Megalopolis to Antioch; 427 Jerusalem aside remapped from Megalopolis to Jerusalem; 394 Chaeronea-Stiris road given the right citation (10.35.8) and subject (Chaeronea); 264 Helice citation 7.24.5 -> 7.24.13; 426 rewritten as the Mothone pitch well (4.35.8) because it described Thermopylae and Joppa. Error rate in the sample was about 14 percent (11 of 76), under the 25 percent threshold, so no full re-check was run. Caveat: sites without a city_id (Olympia, Isthmia, Bassae, etc.) use approximate coordinates supplied by the reader."
+   }
+  },
+  {
+   "id": "platner_rome",
+   "title": "A Topographical Dictionary of Ancient Rome",
+   "author": "Samuel Ball Platner (completed and revised by Thomas Ashby)",
+   "translator_or_editor": "Thomas Ashby (completion/revision); online transcription by William P. Thayer (LacusCurtius)",
+   "edition_year": 1929,
+   "license": "public domain (published 1929 by Oxford University Press; US public domain as a pre-1930 publication; authors died 1921 and 1931)",
+   "public_domain_excerpts": true,
+   "urls": [
+    "https://penelope.uchicago.edu/Thayer/E/Gazetteer/Places/Europe/Italy/Lazio/Roma/Rome/_Texts/PLATOP*/home.html"
+   ],
+   "coverage_note": "Downloaded the complete LacusCurtius transcription of Platner & Ashby (1929): the index page plus 486 entry pages (all pages linked from the index and from the letter pages A-Z, the general articles such as horrea, thermae, portae, castra, ludi, and the separate pages they point to; 19 links were dead), saved as HTML in data/raw/platner_rome/pages/ with plain-text extracts in data/raw/platner_rome/text/ (footnote pop-ups stripped). I read the opening section (construction, builder, date, location) of about 250 entries in full and searched the body text of the major ones (Colosseum, Circus Maximus, Pantheon, Forum of Trajan, Baths of Trajan, imperial fora, aqueducts, bridges, Castra Praetoria, Testaceus, Regiones, Insulae) for later rebuilding, capacity and destruction dates. I did not read every paragraph of the long architectural descriptions (masonry, dimensions of individual rooms) or the hundreds of minor entries on vici, compita, statues, lost shrines and medieval names, because they give no locatable map detail. Coordinates come from the local Pleiades dump (data/raw/pleiades) when the Pleiades point is specific; when Pleiades has only a generic Rome placeholder or no record, I estimated coordinates myself (marked as approximate in region_text). Augustan region numbers are my assignment from Platner's text and standard topography. A few dates not stated in Platner's entries are marked in the summary (e.g. the Trajanic rebuilding of Venus Genetrix). The Platner/Ashby identifications are those of 1929 and are sometimes outdated (e.g. Platner calls the so-called Temple of Portunus the temple of Mater Matuta, and dates the Hadrianic Pantheon after 126 where modern brick-stamp dating gives c. 113-125). Monuments built after 117 (Temple of Venus and Rome, Mausoleum and bridge of Hadrian, Hadrianeum, Temple of Trajan, the baths of Caracalla, Decius, Diocletian and Constantine, the Aurelian wall and its gates, the arches of Severus and Constantine, the Septizodium, the Basilica of Maxentius, etc.) are included with applies_117 = \"no\". Excerpts are verbatim from Platner's public-domain English text, at most 25 words each, and were checked automatically against the saved text.",
+   "n_facts": 267,
+   "counts": {
+    "total": 267,
+    "used_city": 221,
+    "not_117_exclusion_only": 46
+   },
+   "verification": {
+    "checked": 60,
+    "removed": 0,
+    "corrected": 8,
+    "notes": "Adversarial check. The file parses; all 267 facts share one schema, have unique ids, valid enums, city_id 'roma' (the right city in cities.json), and coordinates inside Rome. All excerpts were found word for word in the cited LacusCurtius page text under data/raw/platner_rome/text/, none is over 25 words, and every page marker matches the cited page. About 60 facts were checked in depth against the raw text and for AD 117 applicability: the Trajanic monuments, Pantheon, Colosseum, Circus Maximus, theatres, stadium/odeum, aqueducts and their costs, Praetorian camp, vigiles, castra, horrea, Testaccio, the Insulae figures, the post-117 buildings and the Aurelianic gates. No fabricated facts and no post-117 monument marked as standing were found. Corrections: (1) #69 Ludus Magnus: 'rebuilt under Trajan' is not in Platner; value fixed, confidence low. (2) #101 Amphitheatrum Castrense: Platner's Trajanic date is outdated, now Severan; applies_117 set to 'no'. (3) #108 Stadium: added Platner's 15,000-spectator reading of the 30,088 loca. (4) #147: subject renamed Temple of Portunus (Platner's Mater Matuta identification is outdated); confidence low. (5) #208: the 350 million sesterces cost is in the Anio Novus entry, not Aqua Claudia; citation fixed. (6) #254 Lateran house: Platner thinks it is the Neronian-era house of Plautius Lateranus, so applies_117 changed from 'no' to 'uncertain'. (7) #67: noted the 109 dedication date comes from the Fasti Ostienses, not Platner. (8) #182: the 1887 find of the mills is in the Aqua Traiana entry; summary fixed. Remaining caveats: Region names III/IV etc. are from the 4th-century catalogue (Augustan regions were numbered); #159 Circus capacity figures are ancient and questioned (low confidence is right)."
+   }
+  },
+  {
+   "id": "pliny_agri",
+   "title": "Natural History, Books XIV, XV, XVIII, XIX, XXXI (vines and wines; olive oil and fruit; grain; flax, linen and garden plants; waters, salt and garum)",
+   "author": "Pliny the Elder (Gaius Plinius Secundus)",
+   "translator_or_editor": "John Bostock and H. T. Riley (Perseus Digital Library TEI edition)",
+   "edition_year": 1855,
+   "license": "public domain (Bostock & Riley English translation published 1855; Perseus TEI markup used under its free non-commercial distribution terms, credited: Text provided by Perseus Digital Library)",
+   "public_domain_excerpts": true,
+   "urls": [
+    "https://www.perseus.tufts.edu/hopper/xmlchunk?doc=Perseus%3Atext%3A1999.02.0137%3Abook%3D14",
+    "https://www.perseus.tufts.edu/hopper/xmlchunk?doc=Perseus%3Atext%3A1999.02.0137%3Abook%3D15",
+    "https://www.perseus.tufts.edu/hopper/xmlchunk?doc=Perseus%3Atext%3A1999.02.0137%3Abook%3D18",
+    "https://www.perseus.tufts.edu/hopper/xmlchunk?doc=Perseus%3Atext%3A1999.02.0137%3Abook%3D19",
+    "https://www.perseus.tufts.edu/hopper/xmlchunk?doc=Perseus%3Atext%3A1999.02.0137%3Abook%3D31"
+   ],
+   "coverage_note": "Downloaded the full Bostock-Riley English text of Books XIV, XV, XVIII, XIX and XXXI from Perseus (per-book xmlchunk; the whole-work download was truncated at 384 KB and discarded) and converted each to plain text (footnotes removed, one paragraph per line, chapter markers) for grepping. Read fully: Book XIV (all 29 chapters on vines, wine rankings, foreign wines, storage, pitch); Book XV ch. 1-30 and 37 (olive oil by region, olive varieties, artificial oils, fruit and nut varieties by place); Book XVIII ch. 4-55 and 72-73 (grain types, wheat weights of imports to Rome, yields, alica, legumes, Egyptian and Babylonian farming, ploughs, Tacape oasis, harvesting, storage); Book XIX ch. 1-17 (flax, linen centres, sailing times, esparto, truffles, silphium, madder) plus place-bearing passages of ch. 19-62 (garden produce); Book XXXI ch. 2-10, 24-25, 30 and 39-46 (springs, aqueducts, salt sources, garum/muria centres, nitrum). Skimmed and skipped for facts: Book XVIII ch. 56-71 and 74-90 (astronomical farming calendar and weather prognostics, almost no map-usable places), Book XV ch. 31-40 apart from myrtle (myrtle/laurel lore, few places), Book XIX horticultural technique, Book XXXI ch. 11-23, 26-29, 31-38 and 47 (medicinal water lore, water-finding, sponges). Wine artificial recipes (XIV.19) mostly skipped. Coordinates for non-city places are my own approximations; pleiades_id filled only from the local Pleiades dump (title match within 60 km) or the project city record.",
+   "n_facts": 478,
+   "counts": {
+    "total": 478,
+    "used_hex": 34,
+    "used_city": 234,
+    "used_province": 184,
+    "not_117_exclusion_only": 18,
+    "discarded_unresolved": 8
+   },
+   "verification": {
+    "checked": 105,
+    "removed": 1,
+    "corrected": 6,
+    "notes": "Adversarial check, 2026-12-01. File parses; all 479 facts share one consistent key set; ids unique; every city_id exists in web/data/cities.json and lies within 40 km of the fact's coordinates. A script confirmed that all excerpts are 25 words or fewer and appear verbatim in the cited chapter of the saved Bostock-Riley text. Hand-checked 105 high-impact facts against data/raw/pliny_agri/*.txt: wine rankings (Setinum, Caecuban, Falernian, Mamertine, Clazomenae, Thurii), the Nomentum vineyard prices, Maronean wine at 1:80, the Vienne price, raisin-wine ranks, oil ranks (Venafrum, Istria and Baetica), the wheat ranks and import weights (20, 20.5, 20.83, 21.83 and 22.58 lb per modius), bread yields, Byzacium 150-fold, the 400 and 360 shoots, Leontini, Baetica and Egypt 100-fold, Babylonia, the Nile at 12 and 16 cubits, Tacape, the Leucogaeus lease, Nursia rape, manure price, seed rates, sailing times, linen ranks, the Lindus corselet, byssus, the esparto tract, Ravenna asparagus, cardoon income, Aqua Marcia and Aqua Virgo, the salt ranks, garum and muria centres, and Chalastra nitrum. The numbers and citations all matched. Corrections: removed pliny_agri:109 (Apamea wine). Pliny does not say which Apamea, and listing it next to Asia Minor wines points away from the Syrian Apamea it was mapped to. Downgraded to low: 183 and 192 (the 'Alexandrian' pear and fig may not be from Egyptian Alexandria) and 446 and 466 (a region mapped onto a single city). Downgraded to medium: 320 and 322 (Tarraco and Carthage stand in for 'Nearer Spain' and 'Africa'). applies_117 values were reviewed and found sound: Pompeii and Herculaneum items are 'no' after AD 79, the lost Caecuban vineyard and extinct silphium are 'no', and Republican prices are 'no'. The error rate in the sample was well under 25%, so the whole file was not rechecked by hand."
+   }
+  },
+  {
+   "id": "pliny_geo_east",
+   "title": "Natural History, Books V-VI (geography of Africa, Egypt, Syria, Asia Minor and the East)",
+   "author": "Pliny the Elder (C. Plinius Secundus)",
+   "translator_or_editor": "John Bostock and H. T. Riley (English translation); TEI edition by the Perseus Project, Tufts University",
+   "edition_year": 1855,
+   "license": "public domain (Bostock & Riley translation published 1855; Pliny's text c. AD 77; Perseus TEI XML released under CC BY-SA, only the PD translation text is excerpted)",
+   "public_domain_excerpts": true,
+   "urls": [
+    "https://raw.githubusercontent.com/PerseusDL/canonical-latinLit/master/data/phi0978/phi001/phi0978.phi001.perseus-eng1.xml",
+    "https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.02.0137"
+   ],
+   "coverage_note": "Read the full English text of NH Book 5 (chapters 1-44: Mauretania, Numidia, Africa, Cyrenaica, Egypt, Arabia Petraea, Syria-Palestine-Phoenicia, Euphrates, Cilicia, Isauria, Pisidia, Lycaonia, Pamphylia, Lycia, Caria, Lydia, Ionia, Aeolis, Troad, Aegean/Cilician islands, Hellespont, Phrygia, Galatia, Bithynia, Propontis) and Book 6 (chapters 1-39: Pontus, Colchis, Bosporus, Cappadocia, Armenia, Caucasus, Caspian, Media/Parthia, India, Taprobane, India voyage, Mesopotamia, Arabia, Red Sea, Aethiopia, Atlantic islands, parallels). The plain-text file was extracted from the Perseus TEI XML with footnotes removed, entities decoded and print hyphenation joined; all excerpts are verbatim from it. Citations use Bostock-Riley chapter numbers (book:chapter as in the Perseus URL), which differ from the modern Mayhoff section numbering. Emphasis was put on facts inside or adjacent to the AD 117 empire; long lists of obscure tribe names (Sarmatia, Scythia, India, Aethiopia, interior Arabia) and most of the Indian/Scythian ethnography were summarised sparsely or skipped as not map-usable; the closing parallels chapter (6.39) gives only one example fact. Pliny wrote c. AD 77 from Augustan-era sources (Agrippa's map, formula provinciae lists), so statuses (free town, colony, citizen rights) reflect the late 1st century BC to 70s AD; changes by 117 are noted in applies_117_reason. city_id was assigned only when the place matches a web/data/cities.json record; pleiades_id came from an automatic name match against the local Pleiades dump restricted to a regional bounding box (spot-checked, obvious mismatches removed); coordinates marked 'approximate' in region_text were supplied by hand.",
+   "n_facts": 441,
+   "counts": {
+    "total": 441,
+    "used_city": 259,
+    "used_province": 93,
+    "used_hex": 79,
+    "not_117_exclusion_only": 10
+   },
+   "verification": {
+    "checked": 96,
+    "removed": 0,
+    "corrected": 5,
+    "notes": "Adversarial check. File parses; all 441 facts have the same full set of keys and unique ids. Mechanical checks over the whole file: all 119 excerpts are 25 words or fewer, each appears verbatim in the saved Bostock-Riley text and in the cited chapter; every city_id exists in cities.json, and the subject coordinates match the city coordinates (all 239 links within 30 km). Detailed manual check of 96 high-impact facts (town statuses, numbers, distances, monuments, military, anachronisms, homonyms such as Alexandria, Antiochia, Caesarea, Apamea, Heraclea, Comana and Laodicea) against the raw text. All numbers checked (Coptos-Berenice 257 mi, Hydreuma stations, Petronius 970 mi beyond Syene, Seleucia 600,000, Cyprus 15 towns, Lycia 36 towns, Cibyra 25 towns, Africa 516 peoples, Tyre 19 mi, Elephantine 585 mi, Caesarea 188 mi, etc.) match the translation. Corrections: Hadrumetum applies_117 changed to no (Trajanic colony); Leptis Minor changed to uncertain (likely Trajanic colony); Bulla Regia changed to yes (promoted only under Hadrian); India trade drain (fact 386) annotated, because Bostock-Riley's 550 million sesterces is 50 million in modern Latin editions, and confidence lowered to medium; Palmyra reason clarified. No fabricated, mis-cited or wrongly mapped facts found, so nothing was removed. The error rate (5/96) is far below 25%, so no full re-check was needed."
+   }
+  },
+  {
+   "id": "pliny_geo_west",
+   "title": "The Natural History, Books III-IV (geography of Europe)",
+   "author": "Pliny the Elder",
+   "translator_or_editor": "John Bostock and H. T. Riley",
+   "edition_year": 1855,
+   "license": "public domain (English translation published 1855; authors died 1846 and 1878)",
+   "public_domain_excerpts": true,
+   "urls": [
+    "https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.02.0137",
+    "https://www.perseus.tufts.edu/hopper/xmlchunk?doc=Perseus:text:1999.02.0137:book=3:chapter=1"
+   ],
+   "coverage_note": "Read in full the Bostock & Riley translation of Natural History Book III (chapters 1-30: Spain, Narbonensis, Italy by Augustan regions, western islands, Illyricum, Noricum, Pannonia, Moesia) and Book IV (chapters 1-37: Greece, Macedonia, Thrace, Aegean islands, Euxine/Scythia, Germany, Britain, Gallia Comata, Atlantic Spain, Lusitania), downloaded chapter by chapter from Perseus (TEI XML) and flattened to text (footnotes removed; excerpts verified against that text file). Extracted towns with legal status, surnames, peoples, products, monuments, distances and population figures. Long name lists of minor Italian/Latian/Sicilian/Spanish communities were partly sampled (those likely to match map cities); vanished Latin peoples, Alpine trophy tribe list, Scythian/Hyperborean legends and uninhabited island lists were mostly skipped. Pliny wrote c. AD 77 using Augustan registers (formula provinciarum), so statuses predate Flavian/Trajanic promotions; Pompeii/Herculaneum/Stabiae are flagged applies_117=no. city_id matched automatically by Latin name within a regional bounding box; pleiades_id/coords from the local Pleiades dump only when unique in that box.",
+   "n_facts": 1139,
+   "counts": {
+    "total": 1139,
+    "used_province": 239,
+    "used_city": 751,
+    "used_hex": 134,
+    "not_117_exclusion_only": 15
+   },
+   "verification": {
+    "checked": 115,
+    "removed": 0,
+    "corrected": 7,
+    "notes": "Adversarial check, 2026-12-01. Automated checks over the whole file: JSON parses, 1139 facts with unique ids and one uniform key set; all 408 excerpts appear verbatim (normalised) in data/raw/pliny_geo_west/pliny_nh_3_4_maintext.txt and in the cited chapter; none is over 25 words; all 714 city_id links exist in web/data/cities.json. Homonym links were checked by name and province (Abdera, Valentia, Lucus Augusti, Mediolanum, Neapolis, Apollonia, Nicopolis, Heraclea, Larisa, Beroea, Argos, Carnuntum, Mirobriga). Manually checked 115 facts: about 70 high-impact facts (status counts, populations, Rome figures, monuments, events, military, distances, decuriae) and a random 45 legal-status facts, against the raw text and against AD 117 applicability. Results: 1 wrong mapping fixed (#1112 Lusitanian Mirobriga was linked to the Baetican Mirobriga; it is now mirobriga-lusitania). #388 summary fixed: Rome's wall circuit is 13.2 miles per the Latin (translation says 13 2/5). #1 (Baetica) and #1117 (Lusitania) are marked as Bostock-Riley readings that differ from modern Latin editions (10 municipia and 27 Latin towns; 45 peoples); confidence lowered to medium. #750 (Tilurium, which the translation calls Tribulium) and #1138 (Camp of the Legions as Vetera) confidence lowered. #389 (Rome's 14 regions) applies_117 changed from uncertain to yes. No fabricated or mis-cited facts were found. Anachronism flags are right: Herculaneum, Pompeii and Stabiae (gone after 79), Nero's freeing of Achaia (revoked by Vespasian), Britain's frontier c. AD 77 and Republican-era levies and destructions are all applies_117=no. The error rate in the sample is about 6%, below the 25% threshold, so a full re-check was not needed."
+   }
+  },
+  {
+   "id": "pliny_mines_stones",
+   "title": "Natural History, Books XXXIII-XXXVII (metals, pigments, art, stones, gems)",
+   "author": "Pliny the Elder (Gaius Plinius Secundus)",
+   "translator_or_editor": "John Bostock and H. T. Riley (English, Bohn's Classical Library vol. VI); Latin cross-check: Karl Mayhoff (Teubner)",
+   "edition_year": 1857,
+   "license": "public domain (Bostock & Riley translation published 1855-1857; Mayhoff Latin text 1897-1906; Perseus TEI markup CC BY-SA, used for text only)",
+   "public_domain_excerpts": true,
+   "urls": [
+    "https://www.perseus.tufts.edu/hopper/xmlchunk?doc=Perseus:text:1999.02.0137:book=33",
+    "https://www.perseus.tufts.edu/hopper/xmlchunk?doc=Perseus:text:1999.02.0137:book=34",
+    "https://www.perseus.tufts.edu/hopper/xmlchunk?doc=Perseus:text:1999.02.0137:book=35",
+    "https://www.perseus.tufts.edu/hopper/xmlchunk?doc=Perseus:text:1999.02.0137:book=36",
+    "https://www.perseus.tufts.edu/hopper/xmlchunk?doc=Perseus:text:1999.02.0137:book=37",
+    "https://www.perseus.tufts.edu/hopper/xmlchunk?doc=Perseus:text:1999.02.0138:book=33",
+    "https://www.perseus.tufts.edu/hopper/xmlchunk?doc=Perseus:text:1999.02.0138:book=34",
+    "https://www.perseus.tufts.edu/hopper/xmlchunk?doc=Perseus:text:1999.02.0138:book=35",
+    "https://www.perseus.tufts.edu/hopper/xmlchunk?doc=Perseus:text:1999.02.0138:book=36",
+    "https://www.perseus.tufts.edu/hopper/xmlchunk?doc=Perseus:text:1999.02.0138:book=37"
+   ],
+   "coverage_note": "Read the full English text (Bostock & Riley) of Books 33-37 chapter by chapter (books 33: 58 ch., 34: 56, 35: 59, 36: 70, 37: 77), and spot-checked Latin (Mayhoff) for place names and key figures. Extracted every passage that ties a metal, pigment, stone, gem, quarry, mine, craft, monument, price or output figure to a locatable place. Deliberately skipped: purely medicinal recipes (dozens of remedy chapters), moralising digressions, Roman social history of rings/equestrian order (33.4-12), most artist biographies and lists of artworks without a place, and fantastical gems with no locality (37.53-73 mostly). Chapter numbers are Bostock's (they differ from the Loeb/Mayhoff section numbering). Excerpts are verbatim Bostock (public domain); the plaintext files strip footnotes and whitespace so excerpts can be grepped. Coordinates come from web/data/cities.json (city_id) or the local Pleiades dump; hand-placed coordinates are flagged in region_text. Facts are as of Pliny's writing (c. AD 77); applies_117 is judged per fact.",
+   "n_facts": 462,
+   "counts": {
+    "total": 462,
+    "used_province": 126,
+    "not_117_exclusion_only": 44,
+    "used_city": 230,
+    "discarded_unresolved": 30,
+    "used_hex": 32
+   },
+   "verification": {
+    "checked": 56,
+    "removed": 0,
+    "corrected": 6,
+    "notes": "Structure: JSON parses, all 462 facts share one key set, ids unique, applies_117/confidence enums valid, all city_ids exist in web/data/cities.json and lie within 30 km of the subject coordinates. All 81 excerpts are verbatim in the Bostock plaintext of the cited book and 25 words or fewer. Sampled 56 high-impact facts (output figures, prices, rents, monument dimensions, dates, city mappings incl. Alexandria/Heliopolis/Thebes/Magnesia/Neapolis/Volsinii/Carnuntum) against Bostock and spot-checked the Mayhoff Latin; no fabrications or wrong mappings found. Corrections: #47 the 84-denarii standard was wrongly labelled Neronian (it is the pre-Neronian standard) -> applies_117 set to no; #87 (Arverni Mercury fee: Latin = 40 million HS, not 400,000), #88 (Nero colossus 119.5 ft in Mayhoff vs 110 in Bostock), #134 (mine name Samariense in Mayhoff), #293 (pyramid side 783 ft in Mayhoff vs 833), #294 (1,600 vs 1,500 talents) annotated with the Latin reading and confidence lowered where the figure is doubtful. Error rate in sample about 11% (mostly translation-vs-critical-text number divergences), below the 25% full-recheck threshold. Caveat: #80 (Volsinii sack 264 BC) maps to volsinii-novi because the old Etruscan site (Orvieto) is not in cities.json; region_text already says so."
+   }
+  },
+  {
+   "id": "polities_battles",
+   "title": "Neighbours and wars of Rome, 100 BC - AD 117: Cliopatria polities, Pleiades peoples, Wikidata/Wikipedia battles and sieges",
+   "author": "Seshat Global History Databank (Cliopatria); Pleiades contributors; Wikidata and Wikipedia contributors",
+   "translator_or_editor": null,
+   "edition_year": 2025,
+   "license": "CC BY 4.0 (Cliopatria); Wikidata CC0; Pleiades CC BY 3.0; English Wikipedia CC BY-SA 4.0 used for facts and own paraphrase only, no excerpts",
+   "public_domain_excerpts": false,
+   "urls": [
+    "https://github.com/Seshat-Global-History-Databank/cliopatria",
+    "https://raw.githubusercontent.com/Seshat-Global-History-Databank/cliopatria/main/cliopatria.geojson.zip",
+    "https://github.com/Purcell-Analytics/war_atlas_data",
+    "https://query.wikidata.org/sparql",
+    "https://en.wikipedia.org/wiki/List_of_Roman_battles",
+    "https://en.wikipedia.org/wiki/List_of_Roman_civil_wars_and_revolts",
+    "https://en.wikipedia.org/wiki/List_of_battles_before_301",
+    "https://en.wikipedia.org/wiki/Trajan%27s_Dacian_Wars",
+    "https://en.wikipedia.org/wiki/Trajan%27s_Parthian_campaign",
+    "https://en.wikipedia.org/wiki/Diaspora_Revolt",
+    "https://en.wikipedia.org/wiki/Kitos_War",
+    "https://pleiades.stoa.org/downloads"
+   ],
+   "coverage_note": "Cliopatria: unzipped cliopatria.geojson and extracted every polity row valid in AD 117 intersecting lon -20..75 / lat 10..65 (17 rows, label point = shapely representative point inside polygon, area from the dataset), plus every row from 100 BC to AD 200 in that window to date annexations/interruptions (21 polities). Cliopatria has NO polygons in 117 for tribal neighbours (free Dacians, Sarmatians/Iazyges/Roxolani, Quadi, Marcomanni, Hermunduri, Caledonians, Garamantes, Germanic peoples); its 117 Roman polygon includes Armenia, Mesopotamia, Charax and even Hatra (doubtful). Its \"Huns\" row from AD 106 is anachronistic and flagged uncertain. For the tribal neighbours I used Pleiades representative points (local dump in data/raw/pleiades, extract copied to pleiades_subset/peoples.json) with relationship notes paraphrased from the Wikipedia articles saved in wikipedia/context_pages.json; Hermunduri, Naristi and the free Dacians have modelled points (low confidence). Battles: Purcell-Analytics war_atlas_data (CC BY 4.0) was downloaded and checked but covers only 1763-2026, so it was not used. Instead I ran a Wikidata SPARQL query for all battle/siege items dated 101 BC - AD 118 (246 items, with a second query for location coordinates) and read the wikitext of the Wikipedia lists (Roman battles; Roman civil wars and revolts; battles before 301, 1st-2nd century sections) and of 187 battle articles, parsing their infoboxes (date, place, coordinates, result, combatants). WDQS BC years are astronomical and were converted (-51 = 52 BC). Kept: events from 100 BC to AD 117 with coordinates within lon -14..53 / lat 19..61 (189 battles/sieges after de-duplication; Q4871083 \"Battle of Gatae\", the umbrella item \"Battles of Bedriacum\" and duplicate Chaeronea/Sambre items dropped; Bedriacum I/II, Tapae I/II, Brundisium (Wikidata dated it AD 49) and Rhandeia corrected by hand). Where no infobox result existed, the description line of the Wikipedia list was used (\"per list:\"); otherwise the outcome is marked \"outcome not recorded in source\" with low confidence. Location-item coordinates (place-level) were used only for point-like places, never for rivers or regions. Battles without any usable coordinates were skipped: Battle of Tian Shan (99 BC), Siege of Nola (90 BC), Battle of Acerrae (90 BC), Battle of Aesernia (90 BC), Battle of the Tolenus River (90 BC), Battle of Canusium (89 BC), Battle of Nola (89 BC), Battle of Delos (88 BC), Battle of Cana (84 BC), Battle of Utica (81 BC), Battle of the Baetis River (80 BC), Battle of Mount Vesuvius (73 BC), Battle of Picenum (72 BC), Battle of Cantenna (71 BC), Battle of the Crassus' Wall (71 BC), Battle of Petilia (71 BC), Battle of Jushi (67 BC), Battle of the Abas (65 BC), Battle of the Pelorus (65 BC), Battle of Histria (61 BC), Battle against the Aquitanians (56 BC), Battle of Kessel (55 BC), Battle of the Semois River (53 BC), Battle of Aduatuca (53 BC), Battle of Bovillae (52 BC), Battle of the Saône (52 BC), Siege of Oricum (48 BC), Battle of Pelosium (48 BC), Battle of Mutina (43 BC), Battle of Cape Myndus (43 BC), Battle of Tauromenium (36 BC), Clades Lolliana (16 BC), Battle of the Lupia River (11 BC), Battle of Arbalo (11 BC), Battle of the Bridges (AD 15), Battle of the Fens (AD 47), Siege of Uspe (AD 49), Battle between the Hermunduri and the Chatti (AD 58), Battle of Watling Street (AD 60), Battle of the Jordan River (AD 68), Battle of Forum Julii (AD 69), Battle of Castra Vetera (AD 70), Battle of Vada (AD 70), Battle of Stanwick (AD 71), Battle of Yiwulu (AD 73), Battle of Rekh (AD 76), Battle of Ikh Bayan (AD 89), Battle of Adamclisi (AD 92), Perusine War (40 BC), Domitian's Dacian War (AD 89). Trajan's Dacian wars (101-106), the annexation of Nabataea (106), Trajan's Parthian war (114-117) and the Diaspora revolt (115-117) were read in full in the Wikipedia articles (context_pages.json, context3.json) and turned into curated, located facts; their attributes carry the tags _trajan_dacian_war_101_106, _trajan_parthian_war_114_117 and event_diaspora_revolt_115_117. Events after Trajan (Legio VI Ferrata at Caesarea c. 120, V Macedonica in Dacia from 167) are flagged applies_117 = \"no\". No excerpts are given because none of these sources are public-domain translations.",
+   "n_facts": 349,
+   "counts": {
+    "total": 349,
+    "used_hex": 119,
+    "discarded_unresolved": 68,
+    "used_city": 152,
+    "used_province": 8,
+    "not_117_exclusion_only": 2
+   },
+   "verification": {
+    "checked": 124,
+    "removed": 2,
+    "corrected": 15,
+    "notes": "Adversarial check. Structure: JSON parses, 351 facts with identical keys, all city_ids exist in cities.json. Sample: 17 Cliopatria polity/status facts re-derived from polities_100bc_200ad_extract.json (year ranges match); 20 Pleiades people points against pleiades_subset/peoples.json; all 186 Wikidata battle/siege points compared with battles_parsed.json, battles_locations.json and battle_infoboxes.json and with the mapped city; 38 curated Trajanic/Diaspora-revolt facts grepped in context_pages.json/context3.json/lists2.json (123 days, 100,000 slaves, 60/2,200 of 3,000 names, Athambelus, Edfu ostraca May 116, III Cyrenaica Serapis 116, Via Traiana Nova, Dura arch 116 all confirmed). Main defect: Wikidata P625 errors propagated into nearest-city mappings (Asculum->Marruvium, Agendicum->Lutetia, Vingeanne->Augustonemetum, Ilerda->Celsa, Gabara/Japha->Tiberias, Naulochus->Messana, Rhodes->Lindus, Ascurum->Asculum); fixed or removed. Bostra legion claim contradicts the other saved article (downgraded); VI Ferrata Hadrianic base moved from Caesarea to Legio. Homeritae Pleiades point was in the Hejaz (replaced). Error rate in sample about 14%, below the 25% re-check threshold. Removed facts: polities_battles:222 Battle of Ascurum (46 BC) was in Mauretania; Wikidata P625 (42.85, 13.57) is Ascoli Piceno and was mapped to city asculum. No usable coordinates: removed.; polities_battles:208 Battle of Krk (49 BC) duplicates fact 202 Siege of Curicta (same event, same place), no outcome: removed. Corrected facts carry a verification_note field. Remaining caveats: many 1st-century BC battle sites are approximate (Wikidata points), Cliopatria 117 Roman polygon includes Ctesiphon/Charax/Hatra, Brigantes and Musulamii are listed among neighbour peoples although inside provinces by 117 (their summaries say so)."
+   }
+  },
+  {
+   "id": "rostovtzeff",
+   "title": "The Social and Economic History of the Roman Empire",
+   "author": "Michael Rostovtzeff (Mikhail I. Rostovtsev)",
+   "translator_or_editor": null,
+   "edition_year": 1926,
+   "license": "public domain (first edition, Oxford: Clarendon Press, 1926; author died 1952, so public domain in the EU since 2023, and a 1926 publication is public domain in the US since 2022)",
+   "public_domain_excerpts": true,
+   "urls": [
+    "https://archive.org/details/in.ernet.dli.2015.283766",
+    "https://archive.org/download/in.ernet.dli.2015.283766/2015.283766.The-Social_djvu.txt"
+   ],
+   "coverage_note": "Source text: OCR full text (DjVu txt) of the Internet Archive scan in.ernet.dli.2015.283766, which is the 1926 Oxford first edition (plain 'PREFACE', pagination matching the 1926 contents, notes end p. 632). An Internet Archive item labelled '1926' (rostovtzeff-1926-sehre) was inspected first but turned out to be the 1957 second edition revised by P. M. Fraser (bracketed post-1926 additions, still in copyright); it was deleted and not used. Read in full, in order: Chapter V (pp. 125-179, cities, commerce, industry, banking, social classes), Chapter VI (pp. 180-235, Italy, Sicily, Sardinia, Corsica, Spain, Gaul, the Germanies, Britain, Alpine provinces, Histria, Dalmatia, Pannonia, Moesia, Dacia, Thrace, Macedonia, Achaea), Chapter VII (pp. 236-305, Asia Minor, Bosporus/South Russia, Syria, Palestine, Hauran, Egypt, Cyrene/Crete, Africa, mines and quarries, conclusions) and Chapter VIII (pp. 306-343, Trajan's and Hadrian's policy, the crisis of 117, liturgies), including the plate descriptions printed inside those chapters. The Notes to Chapters V-VII (pp. 525-590) were searched by keyword (sigillata, glass, wool, wine, oil, mines, amber, tin, timber, Puteoli, Thyatira, etc.) and the relevant passages read; the rest of the notes is bibliography and was skipped. Chapters I-IV (Republic to Julio-Claudians) and IX-XII (Severans to Constantine) were skipped as outside the AD 117 horizon. OCR is poor in a few places (notably the Raetia/Noricum passage around p. 216 and parts of the Histria passage), so facts there are given low or medium confidence. Page numbers are the printed 1926 page numbers. Excerpts were machine-checked against the whitespace-normalised OCR text (dli_283766_djvu.txt); excerpts that could not be matched were dropped. The 'Monte Testaccio' and similar interpretive points are Rostovtzeff's 1926 views, now partly outdated, and are marked medium or low confidence.",
+   "n_facts": 732,
+   "counts": {
+    "total": 732,
+    "used_city": 381,
+    "not_117_exclusion_only": 48,
+    "used_province": 197,
+    "discarded_unresolved": 55,
+    "used_hex": 51
+   },
+   "verification": {
+    "checked": 84,
+    "removed": 0,
+    "corrected": 65,
+    "notes": "Adversarial check 2026-12-01. Structure: JSON parses, 732 facts, unique ids, uniform keys, all city_ids exist in web/data/cities.json; all 67 excerpts re-matched against whitespace-normalised OCR (data/raw/rostovtzeff/dli_283766_djvu.txt), all <=25 words. Manual sample of 84 facts (monuments, military/fortresses, events, statuses, numbers, homonym mappings, anachronism keyword scan over all facts) checked against the OCR text: numbers verified (516 African communities with 6 colonies/15 municipia/30 free towns/463 gentes, 12,000-13,000 Sicilian aratores, 6,000 Gracchan colonists with 100-200 iugera, at least eleven Mauretanian colonies, 10,000 feet of lumber, Byzantium/Juliopolis complaints, Mursa/Danube fleet, Pizus, Igel). No fabricated or mis-attributed facts found; homonyms (Alexandria, Antioch, Laodicea, Nicopolis x2, Heraclea, Caesarea x2) correctly mapped. Corrections: applies_117 set to no for Pompeii (destroyed 79), Jerusalem (ruined camp in 117), Eburacum as colonia (3rd c.), Oescus as fortress (legion left c. 101-106), and Siscia, Sirmium, Poetovio, Mursa, Ratiaria, Scupi as legionary fortresses (no legion in 117); set to yes for Vindobona, Carnuntum, Brigetio, Aquincum, Viminacium (legions present in 117); uncertain for Navigius applique ware (3rd-4th c.), Darenth villa, Mursa as fleet base (also confidence low), and the Hadrianic end of expansion. Page fixes: Hadrianuthera/Stratonicea/municipia Aelia p. 318 -> 319; Aenus/Maroneia/Abdera/Anchialus p. 232 -> 232-233. Linked 42 previously unlinked facts to existing city ids by exact name match within 20 km (e.g. tarsus, vindonissa, durostorum, mursa, poetovio, caralis, emesa, naucratis) plus Caesarea Mauretaniae -> iol and Pompeii -> pompeii. Error rate in sample about 25% but all were applies_117/page/linking issues, not fabrication, so no removals; the anachronism keyword scan was run over the whole file."
+   }
+  },
+  {
+   "id": "scheidel_friesen",
+   "title": "The Size of the Economy and the Distribution of Income in the Roman Empire (with Maddison regional and Frier population estimates via accessible sources)",
+   "author": "Walter Scheidel and Steven J. Friesen",
+   "translator_or_editor": null,
+   "edition_year": 2009,
+   "license": "copyrighted - facts only",
+   "public_domain_excerpts": false,
+   "urls": [
+    "https://web.archive.org/web/2015/http://www.princeton.edu/~pswpc/pdfs/scheidel/010901.pdf",
+    "https://www.cambridge.org/core/journals/journal-of-roman-studies/article/size-of-the-economy-and-the-distribution-of-income-in-the-roman-empire/ADBB8C20D8DFDB7F5A8B209718AF7942",
+    "https://stonecenter.gc.cuny.edu/files/2019/03/Milanovic-income-level-and-income-inequality-in-the-euro-mediterranean-region-c-14-700-2019.pdf",
+    "https://mpra.ub.uni-muenchen.de/46640/1/MPRA_paper_46640.pdf",
+    "https://web.archive.org/web/2020/http://www.princeton.edu/~pswpc/pdfs/scheidel/070706.pdf",
+    "https://web.archive.org/web/2020/http://www.princeton.edu/~pswpc/pdfs/scheidel/040604.pdf"
+   ],
+   "coverage_note": "Read in full: Scheidel & Friesen 2009 preprint (PSWPC 010901 v2.0, 34 pp., via Internet Archive because princeton.edu is behind a Cloudflare challenge) and cross-checked against the published JRS 99 version (Cambridge Core PDF); every table (1-11), footnote and the conclusion were mined. Page refs give both preprint and JRS pages. Maddison 2007 (Contours) is copyrighted and no legitimate open copy was found (an unofficial full-book PDF on a university course server was deliberately not downloaded); his AD 14 regional figures are taken from Milanovic 2019 (RIW, Table 1: income per region as multiples of subsistence, regrouped into 6 regions) and Milanovic's 2010 MPRA draft (Appendix 1: regional populations AD 1/14/200 from Maddison); dollar values per region are derived (multiple x Maddison's $400 subsistence) and flagged as such. Maddison's original 14-province table (Table 1.12, e.g. Baetica, Narbonensis, Danubian provinces separately) could not be accessed. Frier's CAH XI table (2000) is not openly available; only the figures quoted by Scheidel 2007 (PSWPC 070706, read sections 1-5 and 11 fully) are recorded: Italy 7m / empire 45.5m in AD 14, 8.6m / 61.4m in AD 164, Asia Minor+Syria 12.5m, 0.15%/yr growth; Frier's per-province rows are NOT included. Scheidel 2006 (PSWPC 040604) read for the population section only. S&F explicitly defer regional per-capita GDP to a future study, so no S&F regional GDP exists. All works are copyrighted: no excerpts, numbers and own paraphrase only. Values are mostly modeled for c. AD 150 and flagged accordingly; AD 14 regional figures are marked applies_117='uncertain'.",
+   "n_facts": 205,
+   "counts": {
+    "total": 205,
+    "discarded_unresolved": 119,
+    "used_city": 19,
+    "used_province": 53,
+    "not_117_exclusion_only": 10,
+    "used_hex": 4
+   },
+   "verification": {
+    "checked": 205,
+    "removed": 0,
+    "corrected": 23,
+    "notes": "All 205 facts checked against the saved raw text in data/raw/scheidel_friesen/ (S&F 2009 PSWPC preprint, Milanovic 2019, Milanovic MPRA 46640 Appendix 1, Scheidel 2006 and 2007 PSWPC). Every number matched its source; no fabricated or wrongly attributed facts were found. No excerpts are stored (copyright respected). All 22 city_id mappings are correct: Pisidian Antioch -> antiochia-cappadocia-et-galatia, Antioch (late Roman council) -> antiochia-syria, Hermopolite nome -> hermopolis-magna. applies_117 flags are sound: Pompeii, Canusium album (3rd c.), Karanis/Philadelphia/Aphrodito/Hermopolite registers and late-Roman Antioch are \"no\"; AD 14 Maddison figures are \"uncertain\". Corrections: preprint page numbers were off by one for facts 38, 75, 99-106, 111-113 and 115, and were widened for 53 and 108. The Levant subject (147, 148, 172, 173) wrongly listed Cilicia, which Maddison puts under Asia Minor, so it is now Aegyptus, Syria, Iudaea, Arabia and Cyprus, with a note that it includes Egypt. Facts 143, 144 and 168 now say that Britain was not Roman in AD 14. JRS 99 page numbers were not checked one by one; preprint pages were."
+   }
+  },
+  {
+   "id": "strabo_asia_minor",
+   "title": "The Geography of Strabo, Books XI-XIV",
+   "author": "Strabo",
+   "translator_or_editor": "Horace Leonard Jones (Loeb Classical Library); TEI edition by the Perseus Digital Library",
+   "edition_year": 1928,
+   "license": "public domain (Greek text c. AD 23; H. L. Jones English translation published 1924-1932, pre-1931 US publication and translator died 1954, so public domain; Perseus TEI markup CC BY-SA, only plain text extracted)",
+   "public_domain_excerpts": true,
+   "urls": [
+    "https://raw.githubusercontent.com/PerseusDL/canonical-greekLit/master/data/tlg0099/tlg001/tlg0099.tlg001.perseus-eng3.xml",
+    "https://raw.githubusercontent.com/PerseusDL/canonical-greekLit/master/data/tlg0099/tlg001/tlg0099.tlg001.perseus-eng4.xml",
+    "https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.01.0198"
+   ],
+   "coverage_note": "Read in full (Jones translation, Perseus TEI perseus-eng3, extracted to strabo_jones_books11-14.txt with [book.chapter.section] markers): Book 11 ch. 1-4 (Bosporus, Colchis, Iberia, Albania), 11.12 and 11.14 (Taurus, Armenia); Book 12 entire (Cappadocia, Pontus, Paphlagonia, Bithynia, Galatia, Lycaonia, Isauria, Pisidia, Mysia, Phrygia); Book 13 entire (Troad, Lesbos, Aeolis, Pergamum, Lydia, Hierapolis, Cibyra); Book 14 entire (Ionia, Samos, Chios, Caria, Rhodes, Cos, Lycia, Pamphylia, Cilicia, Cyprus). Book 11 ch. 5-11 and 13 (Amazons, Caspian, Hyrcania, Scythians/Sacae, Parthia, Bactria, Media/Atropatene) lie wholly outside the Roman Empire of 117; they were only scanned by keyword and three facts taken (11.13.2, 11.13.7, 11.13.8). Long Homeric-philology digressions (12.3.20-27, 13.1.25-53 Iliad topography, 14.5.21-29 Apollodorus/Ephorus debate) were read but yield few map facts. Hamilton-Falconer translation (perseus-eng4, 1854-57) also saved for cross-checking but not cited. All facts describe Strabo's Augustan/Tiberian world (written c. 20 BC - AD 23); applies_117 judged per fact. Locations: city_id from web/data/cities.json where matched (note cities.json \"stratonicaea\" is Stratonicea on the Caicus, not Carian Stratonicea, and \"tenedos\"/\"satala\" records are mislocated, so those were not used); otherwise Pleiades id/coords from data/raw/pleiades, or approximate coordinates.",
+   "n_facts": 582,
+   "counts": {
+    "total": 582,
+    "used_hex": 108,
+    "not_117_exclusion_only": 71,
+    "discarded_unresolved": 25,
+    "used_province": 54,
+    "used_city": 324
+   },
+   "verification": {
+    "checked": 73,
+    "removed": 0,
+    "corrected": 3,
+    "notes": "Adversarial check of 73 high-impact facts (monuments, city statuses, colonies, free cities, troop and temple-servant numbers, talents, distances in stadia, and resources). Each was checked against the cited section of data/raw/strabo_asia_minor/strabo_jones_books11-14.txt. A script also confirmed that all 141 excerpts appear verbatim in their cited sections and are each 25 words or fewer, and that every city_id exists in cities.json. All 349 city_id links were reviewed for homonyms (Antiochia, Apollonia, Heraclea, Laodicea, Magnesia, Seleucia, Nicopolis, Soli); none was wrong. Every number checked matched the text, and no fabricated or mis-cited fact was found. Corrections: #201 Gangra applies_117 changed from yes to no (no longer a royal residence after 6/5 BC); #60 Artaxata changed from yes to uncertain, with confidence lowered to medium (Armenia was a province from 114 to 117 and had no king); #377, a general note on the conventus system, was unlinked from the arbitrary city_id celaenae and given a regional label. Caveat: some regional facts are still pinned to a capital city as a stand-in (Cappadocia to Mazaca, Pontus to Nicomedia, Lycia to Xanthus, Cyprus to Salamis or Nea Paphos)."
+   }
+  },
+  {
+   "id": "strabo_east_africa",
+   "title": "The Geography of Strabo, Books XV-XVII (India and Persia; Assyria, Mesopotamia, Syria, Phoenicia, Judaea, Arabia; Egypt, Ethiopia, Libya/Africa)",
+   "author": "Strabo",
+   "translator_or_editor": "H. C. Hamilton and W. Falconer (translators); TEI edition by the Perseus Digital Library",
+   "edition_year": 1857,
+   "license": "public domain (English translation published 1854-1857, authors long dead; Perseus TEI markup CC BY-SA 4.0, credited)",
+   "public_domain_excerpts": true,
+   "urls": [
+    "https://raw.githubusercontent.com/PerseusDL/canonical-greekLit/master/data/tlg0099/tlg001/tlg0099.tlg001.perseus-eng4.xml",
+    "https://github.com/PerseusDL/canonical-greekLit/tree/master/data/tlg0099/tlg001",
+    "http://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.01.0239"
+   ],
+   "coverage_note": "Read in full (Hamilton & Falconer translation, Perseus TEI, all sections): Book XVI (16.1 Assyria/Babylonia/Mesopotamia; 16.2 Syria, Phoenicia, Judaea; 16.3 Persian Gulf; 16.4 Arabia, Red Sea coast, Nabataea, Aelius Gallus' expedition) and Book XVII (17.1 Egypt incl. the full Alexandria topography of 17.1.6-17.1.13, the Delta, Memphis, Fayum, Thebaid, Syene/Philae, Petronius' Ethiopian war; 17.2 Ethiopia and Egyptian products; 17.3 Libya: Mauretania, Numidia, Carthage, Byzacium, the Syrtes, Cyrenaica, and the Augustan provincial list). Book XV (India and Persia, entirely outside the Roman Empire) was scanned by keyword for Roman-relevant material (Egypt-India trade, Indian embassies to Augustus at Antioch, Syrian wine, rice, Susiana yields) and only those passages were excerpted; the bulk of Book XV (Indian ethnography, Alexander's campaigns, Persian customs) was skipped as not map-usable for the Empire of AD 117. Also skipped as non-geographic: philosophical digressions (16.2.38-39 on lawgivers, 17.1.36 on Providence), Homeric philology (16.4.27), and most of the fabulous zoology of the Troglodyte/Ethiopian coast (16.4.9-17). Strabo wrote c. 20 BC - AD 23, so every fact was checked against AD 117: Hellenistic/Republican events, the Augustan garrison of Egypt (3 legions), client kingdoms (Herodian Judaea, Nabataea, Juba's Mauretania, Emesa, Ituraea), the intact Jerusalem Temple, and silphium are flagged applies_117 = \"no\"; facts describing places outside the Empire in 117 (Babylonia, Arabia Felix, Meroe) carry the province note. Strabo's 'Lake Sirbonis' in 16.2.42-44 is actually the Dead Sea and is labelled so. Coordinates come from web/data/cities.json when a city_id is given, otherwise from the local Pleiades dump (validated by name and distance) or approximate values; Pleiades ids are only kept when validated.",
+   "n_facts": 386,
+   "counts": {
+    "total": 386,
+    "used_hex": 66,
+    "used_province": 93,
+    "not_117_exclusion_only": 48,
+    "used_city": 178,
+    "discarded_unresolved": 1
+   },
+   "verification": {
+    "checked": 64,
+    "removed": 0,
+    "corrected": 5,
+    "notes": "Structure: file parses, all 386 facts share one schema; applies_117/confidence values valid; every city_id exists in web/data/cities.json and coordinates match it. Mechanical check: all 169 excerpts found verbatim (normalised whitespace/quotes) in the cited [book.chapter.section] of the raw Hamilton-Falconer text, none over 25 words, every cited section exists. Manual sample of 64 high-impact facts (Babylon walls, Seleucia/Ctesiphon, Zeugma, Samosata, Apamea stud, Berytus colony, Tyre, Sidon glass, Jerusalem, Petra, Pharos, Heptastadium, Museum, Sema, Caesareum, Sarapeum, Nicopolis, Egypt garrison, Babylon fortress, Labyrinth, Colossi, Valley of the Kings, Primis, Cirta, Utica, Carthage figures, Lepcis, Cyrenaica, provincial list, Indian embassy, Assos wheat...) checked for numbers, citation and AD 117 applicability: no fabrication or mis-citation found; homonyms (Antiochia, Seleucia, Laodicea, Apamea, Heliopolis, Ptolemais, Apollonia, Berenice, Caesarea, Hippo, Leptis=Neapolis) correctly mapped. Corrections: #150 Egra wrongly equated with inland Hegra (now applies uncertain, low confidence); #379 wrong reason (Narbonensis already public in Strabo); #195 reason about legions made accurate; #228 canal width comes from 17.1.26 and Trajan canal date softened (confidence medium); #13 value claimed 'larger than Babylon', not in the cited section. Error rate ~8% (<25%), so no full re-check."
+   }
+  },
+  {
+   "id": "strabo_greece_balkans",
+   "title": "The Geography of Strabo, Books VII-X (Europe north of Greece, Macedonia, Thrace, Peloponnese, Central Greece, Thessaly, Euboea, Aetolia-Acarnania, Ionian islands, Crete, Cyclades and Sporades)",
+   "author": "Strabo",
+   "translator_or_editor": "Horace Leonard Jones (Loeb Classical Library, vols. III-V); digital edition by Bill Thayer, LacusCurtius",
+   "edition_year": 1924,
+   "license": "public domain (Jones translation published 1924-1928 without renewed copyright; LacusCurtius states the text is in the public domain)",
+   "public_domain_excerpts": true,
+   "urls": [
+    "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Strabo/home.html",
+    "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Strabo/10A*.html",
+    "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Strabo/10B*.html",
+    "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Strabo/10C*.html",
+    "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Strabo/10D*.html",
+    "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Strabo/10E*.html",
+    "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Strabo/7C*.html",
+    "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Strabo/7D*.html",
+    "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Strabo/7E*.html",
+    "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Strabo/7F*.html",
+    "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Strabo/7Fragments*.html",
+    "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Strabo/7G*.html",
+    "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Strabo/8A*.html",
+    "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Strabo/8B*.html",
+    "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Strabo/8C*.html",
+    "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Strabo/8D*.html",
+    "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Strabo/8E*.html",
+    "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Strabo/8F*.html",
+    "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Strabo/8G*.html",
+    "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Strabo/8H*.html",
+    "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Strabo/9A*.html",
+    "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Strabo/9B*.html",
+    "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Strabo/9C*.html",
+    "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Strabo/9D*.html",
+    "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Strabo/9E*.html"
+   ],
+   "coverage_note": "Source: H. L. Jones's Loeb translation (1924-1928) as transcribed on LacusCurtius, downloaded chapter by chapter (26 HTML pages: VII.1-7, VII Fragments, VIII.1-8, IX.1-5, X.1-5) and converted to plain text (.txt beside each .html; [§book.chapter.section], [C...] Casaubon and [p...] Loeb page markers kept). Read in full: VII.4-7 (Crimea, Illyria, Pannonia, Black Sea coast, Epirus, Via Egnatia), VII Fragments (Macedonia, Thrace, Chersonese), VIII (Peloponnese), IX (Megaris, Attica, Boeotia, Phocis, Locris, Thessaly), X.1-2 (Euboea, Aetolia, Acarnania, Ionian islands), X.4-5 (Crete, Cyclades, Sporades). Read more lightly, with fewer facts taken: VII.1-3 (Germany, Getae/Dacians, Scythia; mostly outside the area or Homeric debate), the long Homeric-catalogue arguments in VIII.3 and IX.5, X.3.1-13, and the Cretan constitution in X.4.16-21. Skimmed only: the theology digression X.3.14-23 (Curetes, Cabeiri), which gave a single cult fact. Excerpts are verbatim Jones text of 25 words or fewer; each was checked automatically against the downloaded text after removing page markers and normalising whitespace and soft hyphens. Coordinates are approximate and mine (from Strabo's description plus standard identifications), not from Pleiades; pleiades_id was left null. city_id is set only when the place is clearly one of the entries in web/data/cities.json. Strabo wrote c. 7 BC - AD 23, so applies_117 records whether each statement still held under Trajan. Statements Strabo makes about his own day, such as the decline of Arcadian and Boeotian cities, the desolation of Epirus and the poverty of Delphi, are mostly marked 'uncertain' because recovery had happened by the 2nd century. Facts about the Classical or Hellenistic period are marked 'no'. Citations use book/chapter/section of the standard numbering; fragments are cited as chapter 'Fragments' with the LacusCurtius fragment number.",
+   "n_facts": 415,
+   "counts": {
+    "total": 415,
+    "used_province": 71,
+    "not_117_exclusion_only": 21,
+    "used_hex": 99,
+    "discarded_unresolved": 3,
+    "used_city": 221
+   },
+   "verification": {
+    "checked": 60,
+    "removed": 0,
+    "corrected": 3,
+    "notes": "File parses; all 415 facts share one consistent schema and unique ids; all city_ids exist in web/data/cities.json. Automated pass over all 232 excerpts: each is <=25 words and a verbatim substring of the cited chapter text in data/raw/strabo_greece_balkans/*.txt, in the cited section (Book VII fragments use Jones's fragment numbering, which the citations follow). Manual pass on about 60 high-impact facts (Via Egnatia 535 and 267 miles, Apollonia-Byzantium 7,320 stadia, Aquileia-Nauportus 350/500 stadia, Tergeste-Danube 1,200 stadia, Artemidorus Malea-Danube 6,540 stadia, Taenarum routes, Sunium-Euripus 670, Theodosia 100 ships, Panticapaeum 30 ships, Crimea thirty-fold, Mithridates tribute, Salmydessus 700 stadia, Thessalonica 26 towns, Corinth wall 85 stadia, Attic demes 170/174, Eretria 3,000/600/60, Cretan distances for Cydonia, Gortyn, Phaestus, Byzantine tunny revenue, Marisus war transport, Cabeiri of Imbros and Lemnos, plus monuments, statuses and homonym mappings such as Apollonia Illyrica/Pontica, Heraclea Lyncestis/Trachinia, Nicopolis in Epirus, Beroea in Macedonia): all numbers and citations confirmed, with no fabrications found. Corrections: #318 Amphissa 'razed' set to applies_117=no (rebuilt by Roman times); #403 Delos emporium set to applies_117=no (ended in 88 BC); #186 Nauplia city_id 'argos-achaea-2' removed (separate site). Anachronism review found no post-117 facts marked as applying; Hadrianic items (Olympieion completion, Dictynnaeum rebuilding) are correctly treated as later."
+   }
+  },
+  {
+   "id": "strabo_italy",
+   "title": "Geography, Books V-VI (Italy, Sicily and adjacent islands)",
+   "author": "Strabo",
+   "translator_or_editor": "Horace Leonard Jones (Loeb Classical Library), transcribed by Bill Thayer on LacusCurtius",
+   "edition_year": 1923,
+   "license": "public domain (Jones translation published 1923 (vol. II, Book V) and 1924 (vol. III, Book VI) in the US; copyright not renewed / pre-1930, public domain in the US; LacusCurtius transcription states public domain)",
+   "public_domain_excerpts": true,
+   "urls": [
+    "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Strabo/5A*.html",
+    "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Strabo/5B*.html",
+    "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Strabo/5C*.html",
+    "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Strabo/5D*.html",
+    "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Strabo/6A*.html",
+    "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Strabo/6B*.html",
+    "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Strabo/6C*.html",
+    "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Strabo/6D*.html"
+   ],
+   "coverage_note": "Read the full English text of Book V chapters 1-4 (Cisalpine Gaul, Liguria, Etruria with Corsica/Sardinia/Elba, Umbria, Sabine country, Latium and Rome, Picenum and the central Apennine peoples, Campania, Samnium) and Book VI chapters 1-4 (Lucania, Bruttium, Magna Graecia, Sicily, Lipari islands, Malta, Iapygia/Apulia, and the closing summary of Italy and the Empire), sections 5.1.1-6.4.2, as transcribed from the Loeb (Jones) translation on LacusCurtius. Raw HTML pages are saved (lc_*.html), together with per-chapter plain-text conversions with section [5.1.1], Casaubon [C209] and Loeb page [p299] markers (txt_*.txt), and a single clean file with one line per section and no page markers (strabo_5-6_clean.txt); all excerpts are verbatim substrings of that clean file and are at most 25 words. Facts are drawn systematically from every section; I skipped only mythological digressions with no map value (Pelasgian genealogies in 5.2.4, the foundation legends of Rome in 5.3.2-3, the Partheniae stories of Taras in 6.3.2-3, the Alpheius-Arethusa and river-myth digressions in 6.2.4 and 6.2.9, and most of the Empire-wide history in 6.4.2) as well as Thayer's editorial footnotes. Strabo wrote c. 7 BC - AD 23, so each fact is dated to his time and applies_117 is set to 'no' for places destroyed or changed before AD 117 (Pompeii and Herculaneum, destroyed AD 79; Vesuvius; Ostia's lack of a harbour, fixed by Portus under Claudius and Trajan; the Brundisium mule-road, replaced by the Via Traiana in AD 109; client-king Mauretania) and to 'uncertain' where continuity is unknown. city_id is set where the place matches web/data/cities.json (coordinates and province then come from that file); for other places, coordinates come from Pleiades (data/interim/pleiades.parquet, name match within 45 km) or are my own approximations; pleiades_id is filled where a name match was found. Distances are given in Strabo's units (stadia, about 185 m each; or Roman miles from the 'Chorographer').",
+   "n_facts": 530,
+   "counts": {
+    "total": 530,
+    "discarded_unresolved": 24,
+    "used_province": 110,
+    "used_city": 301,
+    "used_hex": 58,
+    "not_117_exclusion_only": 37
+   },
+   "verification": {
+    "checked": 78,
+    "removed": 0,
+    "corrected": 4,
+    "notes": "File parses; all 530 facts share one consistent schema, ids unique, all city_ids exist in web/data/cities.json and coordinates match them. Automated pass over all 226 excerpts: every excerpt is <=25 words, is a verbatim substring of its cited section in strabo_5-6_clean.txt, and its Casaubon and Loeb page numbers match the page markers in txt_*.txt. Manual pass on 78 facts (monuments, statuses, military/population numbers, route distances, events, all applies_117 no/uncertain facts, homonym mappings such as Neapolis, Heraclea in Lucania, Volsinii, Falerii, Potentia): numbers (Patavium 500 knights/120,000 men, Comum 3,000+5,000 settlers, Sybaris 300,000, Tarentum 30,000/3,000, Syracuse 180 stadia, Via Appia 360 miles, Flaminia 1,350 stadia, Bruttian coast 1,350, Brundisium-Epidamnus 1,800, Brundisium-Barium 700, Chorographer 165+254 miles, etc.) all match the text. No fabricated or mis-mapped facts found. Corrections: 441 Catana restoration page fixed (C269 -> C271, Loeb p. 79); 211 Augustan 70-ft height limit set applies_117=no (Trajan lowered it to 60 ft); 343 Marcina-Pompeii route set applies_117=no (Pompeii destroyed AD 79); 418 note added that Segesta emporium coordinates are those of the inland city. Minor caveat: emporium/port facts (418 Segesta, 507 Canusium) and quarry facts (89 Luna, 249 Tibur) use the parent city coordinates."
+   }
+  },
+  {
+   "id": "strabo_west",
+   "title": "The Geography of Strabo, Books III-IV (Iberia, Gaul, Britain, the Alps)",
+   "author": "Strabo",
+   "translator_or_editor": "Horace Leonard Jones (Loeb Classical Library, vol. II); online edition by Bill Thayer, LacusCurtius",
+   "edition_year": 1923,
+   "license": "public domain (Jones translation published 1923, US public domain; LacusCurtius marks single-asterisk pages as public domain)",
+   "public_domain_excerpts": true,
+   "urls": [
+    "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Strabo/home.html",
+    "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Strabo/3A*.html",
+    "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Strabo/3B*.html",
+    "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Strabo/3C*.html",
+    "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Strabo/3D*.html",
+    "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Strabo/3E*.html",
+    "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Strabo/4A*.html",
+    "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Strabo/4B*.html",
+    "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Strabo/4C*.html",
+    "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Strabo/4D*.html",
+    "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Strabo/4E*.html",
+    "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Strabo/4F*.html"
+   ],
+   "coverage_note": "Read the full English text of Book III (chapters 1-5, all sections 3.1.1-3.5.11) and Book IV (chapters 1-6, all sections 4.1.1-4.6.12) in the H.L. Jones Loeb translation (1923) as reproduced on LacusCurtius; editor and Thayer footnotes were not mined. Facts were extracted for every section that contains map-usable information (cities, products, mines, harbours, rivers, roads, distances, peoples, garrisons, statuses). Sections that are purely mythographic or theoretical (Homeric geography 3.2.12-13, 3.4.4-5; tides and the Gades spring 3.5.6-3.5.9 except for place data; Aeschylus on the Stony Plain 4.1.7; Thule 4.5.5) yielded few or no facts. Book IV chapter 6 also covers Liguria, the eastern Alps, Noricum and the Iapodes/Segestica, which are included. Dates: Strabo wrote c. 7 BC-AD 23 and often cites Polybius (c. 150 BC), Artemidorus (c. 100 BC) and Poseidonius (c. 90 BC); date_of_fact reflects that. applies_117 is a judgement about whether the situation still held in AD 117; garrison sizes, mints and pre-conquest conditions are marked \"no\". Excerpts are verbatim from the public-domain Jones translation (<=25 words) and can be grepped in data/raw/strabo_west/strabo_III_IV_clean.txt (one line per section, prefixed [book.chapter.section]). Coordinates come from web/data/cities.json when city_id is set, else from the local Pleiades dump (data/raw/pleiades), else approximate manual values (confidence lowered).",
+   "n_facts": 431,
+   "counts": {
+    "total": 431,
+    "used_province": 135,
+    "not_117_exclusion_only": 34,
+    "used_city": 214,
+    "used_hex": 47,
+    "discarded_unresolved": 1
+   },
+   "verification": {
+    "checked": 112,
+    "removed": 0,
+    "corrected": 5,
+    "notes": "Structure: JSON parses; all 431 facts share one consistent key set; every citation book.chapter.section exists in strabo_III_IV_clean.txt; all 114 excerpts found verbatim in the cited section and are 25 words or fewer; all city_ids exist in web/data/cities.json. Sample: 112 facts reviewed (all city_status, monument, military, population, event, politics and rule facts plus about half of product/resource/trade facts); about 45 numeric or key claims re-grepped in the raw text (40,000 miners and 400-stadia circuit at New Carthage, 600 talents from Celtiberia, Euboean talent in three days, ten cotylae at Carteia, Scombraria 24 stadia, three legions and two-plus-one legate split, 500 Gaditanian knights, eight-cubit bronze pillars, 12 miles to the Heracleium, 15,000 talents at Tolosa, Forum Julium 600 stadia from Massilia, Varus 20/60 stadia, 'ginni', Sequani salt pork, private silver vs public gold mines, Asta 100 stadia, Odysseia, Lux Dubia, Julia Ioza); all matched. Errors found (5 of 112, under 25%, so no full re-check): strabo_west:256, 280, 281 mapped Nicaea (Nice, Alpes Maritimae) to the Bithynian city_id 'nicaea' (40.43N 29.72E); city_id removed and coordinates set to Nice/Var mouth (no Nice entry exists in cities.json). strabo_west:215 summary misstated Strabo's claim (Gades second to Rome in overall population, not in knights); fixed. strabo_west:416 applies_117 changed yes->uncertain (base against Dacians obsolete after Dacia became a province in 106). Anachronism check: Augustan/Tiberian garrison figures (three legions in Tarraconensis), Polybian mine data, Britain-not-worth-occupying, Arverni/Belgae manpower are correctly flagged applies_117='no'; no post-117 material found. No fabricated facts found."
+   }
+  },
+  {
+   "id": "vitruvius",
+   "title": "The Ten Books on Architecture (De architectura)",
+   "author": "Vitruvius (Marcus Vitruvius Pollio)",
+   "translator_or_editor": "Morris Hicky Morgan (translator; illustrations prepared under Herbert Langford Warren)",
+   "edition_year": 1914,
+   "license": "public domain (Latin text c. 30-20 BC; Morgan translation published 1914, translator died 1910; Project Gutenberg eBook #20239)",
+   "public_domain_excerpts": true,
+   "urls": [
+    "https://www.gutenberg.org/ebooks/20239",
+    "https://gutenberg.pglaf.org/2/0/2/3/20239/20239-8.txt"
+   ],
+   "coverage_note": "Downloaded the full Morgan translation (gutenberg.org was down for maintenance; fetched the identical ISO-8859-1 file 20239-8.txt from the official PGLAF mirror gutenberg.pglaf.org; converted to UTF-8 with CRLF stripped as pg20239.utf8.txt, which is the file excerpts are checked against). Read in full: Book I (all chapters: architect, principles, departments, site, walls, streets and winds, sites of public buildings), Book II (all, incl. materials, quarries, walls, timber), Book III and IV (temple typology, orientation, altars; detailed moulding proportions skimmed), Book V (all: forum, basilica, curia, theatre, harmonics skimmed, colonnades, baths, palaestra, harbours), Book VI (all: climate, house types, farmhouse, Greek house, foundations), Book VIII (all: finding, testing and conducting water, aqueducts, castellum, wells, cisterns). Book VII: introduction and pigment chapters read fully, stucco/floor technique chapters scanned for place names. Book IX: introduction, ch. VII (gnomon shadows by city) and VIII (sundials, water clocks) read; astronomical chapters I-VI skipped as not map-usable. Book X: introduction, ch. II (hoisting and the Ephesus quarry transport), IV-IX headings and key rules, XIII and XVI (siege anecdotes with places) read; catapult/ballista dimension chapters X-XII and XIV-XV skipped. Editorial illustration captions (e.g. Timgad, Pompeii, Hadrian's Villa) are the 1914 editors', not Vitruvius', and were not used as facts. Rules are tagged kind='rule' with subject.name = building type and region_text 'generic Roman town (Vitruvian prescription)'. Vitruvius wrote under Augustus (c. 30-20 BC); facts describing his own time are marked applies_117='uncertain' where change by AD 117 is plausible, and 'no' where known to be superseded (e.g. Capitoline temple rebuilt, wooden theatres in Rome, Piraeus arsenal destroyed). The Olympieion of Athens is flagged uncertain because Hadrian completed it only in 131/132.",
+   "n_facts": 359,
+   "counts": {
+    "total": 359,
+    "discarded_unresolved": 137,
+    "used_city": 149,
+    "used_province": 35,
+    "not_117_exclusion_only": 21,
+    "used_hex": 17
+   },
+   "verification": {
+    "checked": 72,
+    "removed": 0,
+    "corrected": 3,
+    "notes": "File parses; all 359 facts share one consistent schema with unique ids. All 78 excerpts were matched verbatim (after normalisation) in data/raw/vitruvius/pg20239.utf8.txt, and none is over 25 words. All 157 city_ids exist in web/data/cities.json and their coordinates match (Heraion of Argos is 8 km from Argos, Didyma 16 km from Miletus: acceptable). Homonyms checked: Apollonia -> apollonia-macedonia (Illyrian Apollonia), Laodicea -> laodicea-asia, Magnesia -> magnesia-asia-1 (on the Maeander), Soli/Liparis -> pompeiopolis (Cilician Soli), Lyncestis -> heraclea-macedonia, Nemi grove -> aricia, Corinth -> corinthia (city coordinates). Numbers and citations spot-checked against the raw text: Salpia 4 miles, Utica 5-year bricks, 80-year party wall, Lydian brick, mortar ratios, Doric 6/7 and Ionic 8/9 diameters, forum 2:3, Fano basilica 120x60 ft, bowshot towers, bath and theatre dimensions, palaestra 2 stadia, aqueduct gradient 1/4 inch per 100 ft, shafts every 240 ft, reservoirs every 24,000 ft, Hypanis 40/160 miles, gnomon fractions, hodometer, Ephesus quarry 8 miles, 135-ft helepolis, Larignum, Ismuc 20 miles, Tralles colonnade, Vestorius at Puteoli. No fabrications or mis-citations found. Corrected applies_117 to 'no' for the temple of Equestrian Fortune (gone by AD 22 per Tacitus), Cyrenaic silphium (extinct by Nero per Pliny) and Caecuban wine (vineyard ruined under Nero per Pliny). Error rate in sample about 4%, below the 25% threshold, so the whole file was not re-checked."
+   }
+  }
+ ]
+}

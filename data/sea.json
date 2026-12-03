@@ -1,0 +1,16 @@
+{
+ "source": "etopo2022",
+ "status": "attested",
+ "note": "Backdrop raster (painted only): ocean depth and land outside the hex grid; see pipeline/build_sea.py",
+ "proj": "+proj=laea +lat_0=40 +lon_0=15 +x_0=0 +y_0=0 +ellps=WGS84 +units=m +no_defs",
+ "res_m": 5000.0,
+ "x0": -3515000.0,
+ "y1": 3220000.0,
+ "w": 1486,
+ "h": 1271,
+ "channels": {
+  "R": "0 land; 1..255 sea depth code 1+round(254*sqrt(min(depth,5000)/5000))",
+  "G": "land elevation / 16 m",
+  "B": "0 ETOPO; outside source extent: 255 sea, 128 land (Natural Earth 10m land)"
+ }
+}

@@ -1,0 +1,570 @@
+{
+ "format": "romaciv-tours/1",
+ "rule": "Every stop shows research notes by id (web/data/research/*_notes.json): the text, cite and link come from the note itself, never from this file. Stop titles are editorial labels. Positions: the city (cities.json) or hex (hexes.json) of the note; 'at' = coordinates of a located object of poi.json / wonders.json (named in 'at_ref'). Stops whose notes are missing are dropped at load.",
+ "tours": [
+  {
+   "id": "strabo-alexandria",
+   "title": "Strabo walks Alexandria",
+   "author": "Strabo",
+   "intro": "Strabo lived in Alexandria in the 20s BC. Book 17 of his Geography walks the city from the Pharos to the lake harbour; the city of AD 117 still had this plan.",
+   "stops": [
+    {
+     "title": "The Pharos tower",
+     "city": "alexandria-aegyptus",
+     "at": [
+      29.885,
+      31.2142
+     ],
+     "at_ref": "poi.json: Lighthouse of Alexandria",
+     "hexPx": 120,
+     "notes": [
+      "strabo_east_africa:168",
+      "epigraphy_ports:169"
+     ]
+    },
+    {
+     "title": "The Heptastadion",
+     "city": "alexandria-aegyptus",
+     "at": [
+      29.8944,
+      31.2056
+     ],
+     "at_ref": "poi.json: Alexandrie (port)",
+     "hexPx": 110,
+     "notes": [
+      "strabo_east_africa:169"
+     ]
+    },
+    {
+     "title": "The Great Harbour",
+     "city": "alexandria-aegyptus",
+     "at": [
+      29.9007,
+      31.2
+     ],
+     "at_ref": "poi.json: Caesareum of Alexandria",
+     "hexPx": 110,
+     "notes": [
+      "strabo_east_africa:171",
+      "epigraphy_ports:174"
+     ]
+    },
+    {
+     "title": "Caesareum, Emporium, warehouses",
+     "city": "alexandria-aegyptus",
+     "at": [
+      29.9007,
+      31.2
+     ],
+     "at_ref": "poi.json: Caesareum of Alexandria",
+     "hexPx": 130,
+     "notes": [
+      "strabo_east_africa:184",
+      "strabo_east_africa:185"
+     ]
+    },
+    {
+     "title": "A city shaped like a cloak",
+     "city": "alexandria-aegyptus",
+     "hexPx": 70,
+     "notes": [
+      "strabo_east_africa:177"
+     ]
+    },
+    {
+     "title": "Palaces, Museum and the Sema",
+     "city": "alexandria-aegyptus",
+     "at": [
+      29.9092,
+      31.2089
+     ],
+     "at_ref": "poi.json: Library of Alexandria",
+     "hexPx": 120,
+     "notes": [
+      "strabo_east_africa:178",
+      "strabo_east_africa:179",
+      "strabo_east_africa:180"
+     ]
+    },
+    {
+     "title": "Gymnasium and Paneium",
+     "city": "alexandria-aegyptus",
+     "hexPx": 100,
+     "notes": [
+      "strabo_east_africa:189",
+      "strabo_east_africa:190"
+     ]
+    },
+    {
+     "title": "Eunostos and the Kibotos",
+     "city": "alexandria-aegyptus",
+     "at": [
+      29.8745,
+      31.194
+     ],
+     "at_ref": "poi.json: Eunostos (port)",
+     "hexPx": 110,
+     "notes": [
+      "strabo_east_africa:186"
+     ]
+    },
+    {
+     "title": "The Necropolis",
+     "city": "alexandria-aegyptus",
+     "at": [
+      29.8745,
+      31.194
+     ],
+     "at_ref": "poi.json: Eunostos (port), western side of the city",
+     "hexPx": 80,
+     "notes": [
+      "strabo_east_africa:187"
+     ]
+    },
+    {
+     "title": "The lake harbour is richer",
+     "city": "alexandria-aegyptus",
+     "hexPx": 45,
+     "notes": [
+      "strabo_east_africa:174",
+      "strabo_east_africa:175"
+     ],
+     "lens": null
+    }
+   ]
+  },
+  {
+   "id": "pausanias-attica",
+   "title": "Pausanias lands at Sunium",
+   "author": "Pausanias",
+   "intro": "Book 1 of Pausanias' Description of Greece (c. AD 155-175) opens at Cape Sunium, then follows the coast to the Piraeus and climbs to the Acropolis.",
+   "stops": [
+    {
+     "title": "Cape Sunium",
+     "hex": "37_-10",
+     "at": [
+      24.0271,
+      37.6529
+     ],
+     "at_ref": "poi.json: Temple of Athena at Sounion",
+     "hexPx": 90,
+     "notes": [
+      "pausanias:1"
+     ]
+    },
+    {
+     "title": "Laurium's old silver mines",
+     "city": "thoricus",
+     "hexPx": 60,
+     "notes": [
+      "pausanias:2"
+     ]
+    },
+    {
+     "title": "Phalerum, the old port",
+     "city": "euonymon",
+     "hexPx": 70,
+     "notes": [
+      "pausanias:8"
+     ]
+    },
+    {
+     "title": "The Piraeus",
+     "city": "piraeus",
+     "hexPx": 90,
+     "notes": [
+      "pausanias:4",
+      "pausanias:3",
+      "pausanias:5"
+     ]
+    },
+    {
+     "title": "Up from the Piraeus",
+     "city": "athenae",
+     "hexPx": 70,
+     "notes": [
+      "pausanias:9"
+     ]
+    },
+    {
+     "title": "The Painted Portico",
+     "city": "athenae",
+     "hexPx": 110,
+     "notes": [
+      "pausanias:18",
+      "pausanias:10"
+     ]
+    },
+    {
+     "title": "The Propylaea",
+     "city": "athenae",
+     "hexPx": 120,
+     "notes": [
+      "pausanias:39",
+      "pausanias:45"
+     ]
+    },
+    {
+     "title": "The Parthenon",
+     "city": "athenae",
+     "hexPx": 130,
+     "notes": [
+      "pausanias:40",
+      "pausanias:43"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "via-appia",
+   "title": "Via Appia, Roma to Brundisium",
+   "emblem": "commerce",
+   "intro": "The queen of roads, stage by stage, with the distances of the Antonine Itinerary and the travel times of the ORBIS model.",
+   "stops": [
+    {
+     "title": "Porta Capena",
+     "city": "roma",
+     "hexPx": 60,
+     "notes": [
+      "platner_rome:224",
+      "platner_rome:217"
+     ]
+    },
+    {
+     "title": "Aricia",
+     "city": "aricia",
+     "hexPx": 40,
+     "notes": [
+      "strabo_italy:256",
+      "ancient_travel:443"
+     ]
+    },
+    {
+     "title": "Tarracina",
+     "city": "tarracina",
+     "hexPx": 40,
+     "notes": [
+      "epigraphy_ports:248",
+      "ancient_travel:444"
+     ]
+    },
+    {
+     "title": "Fundi",
+     "city": "fundi",
+     "hexPx": 40,
+     "notes": [
+      "strabo_italy:203",
+      "ancient_travel:445"
+     ]
+    },
+    {
+     "title": "Capua",
+     "city": "capua",
+     "hexPx": 36,
+     "notes": [
+      "ancient_travel:22"
+     ]
+    },
+    {
+     "title": "Beneventum",
+     "city": "beneventum",
+     "hexPx": 36,
+     "notes": [
+      "rostovtzeff:644",
+      "ancient_travel:448"
+     ]
+    },
+    {
+     "title": "Venusia",
+     "city": "venusia",
+     "hexPx": 32,
+     "notes": [
+      "ancient_travel:79"
+     ]
+    },
+    {
+     "title": "Brundisium",
+     "city": "brundisium",
+     "hexPx": 36,
+     "notes": [
+      "epigraphy_ports:238",
+      "ancient_travel:101",
+      "ancient_travel:669"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "grain-to-rome",
+   "title": "Grain to Rome",
+   "emblem": "commerce",
+   "intro": "Egyptian grain fed Rome. Follow the Alexandrian ships from the greatest mart of the world to Puteoli, then to Trajan's new harbour at Portus and up the Tiber.",
+   "stops": [
+    {
+     "title": "The greatest mart",
+     "city": "alexandria-aegyptus",
+     "hexPx": 40,
+     "notes": [
+      "strabo_east_africa:198",
+      "strabo_east_africa:175"
+     ]
+    },
+    {
+     "title": "Puteoli greets the fleet",
+     "city": "puteoli",
+     "hexPx": 50,
+     "notes": [
+      "epigraphy_ports:188",
+      "epigraphy_ports:192"
+     ]
+    },
+    {
+     "title": "Moles of volcanic sand",
+     "city": "puteoli",
+     "hexPx": 70,
+     "notes": [
+      "strabo_italy:303",
+      "rostovtzeff:698"
+     ]
+    },
+    {
+     "title": "Trajan's harbour",
+     "city": "ostia",
+     "at": [
+      12.2626,
+      41.7799
+     ],
+     "at_ref": "poi.json: Portus Trajanus",
+     "hexPx": 90,
+     "notes": [
+      "rostovtzeff:135",
+      "epigraphy_ports:69"
+     ],
+     "overlay": "ostia"
+    },
+    {
+     "title": "The Great Warehouse",
+     "city": "ostia",
+     "hexPx": 110,
+     "notes": [
+      "epigraphy_ports:75",
+      "epigraphy_ports:63"
+     ]
+    },
+    {
+     "title": "Up to Rome",
+     "city": "ostia",
+     "hexPx": 40,
+     "notes": [
+      "epigraphy_ports:51",
+      "ancient_travel:2"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "trajan-parthia",
+   "title": "Trajan's last war, AD 114-117",
+   "emblem": "armee",
+   "intro": "In AD 117 the Empire reached its greatest extent and began to lose it again. From the Antioch earthquake to the walls of Hatra.",
+   "stops": [
+    {
+     "title": "Antioch, winter 115",
+     "city": "antiochia-syria",
+     "hexPx": 30,
+     "notes": [
+      "polities_battles:324"
+     ],
+     "overlay": "battles"
+    },
+    {
+     "title": "Batnae taken",
+     "city": "batnae",
+     "hexPx": 24,
+     "notes": [
+      "polities_battles:321"
+     ]
+    },
+    {
+     "title": "Edessa submits, then rebels",
+     "city": "edessa-antiochia-ad-callirhoem",
+     "hexPx": 24,
+     "notes": [
+      "polities_battles:322"
+     ]
+    },
+    {
+     "title": "Nisibis",
+     "hex": "91_1",
+     "hexPx": 24,
+     "notes": [
+      "polities_battles:320"
+     ]
+    },
+    {
+     "title": "Down the Euphrates from Dura",
+     "hex": "99_-12",
+     "hexPx": 24,
+     "notes": [
+      "polities_battles:327"
+     ],
+     "at": [
+      40.73,
+      34.75
+     ]
+    },
+    {
+     "title": "Seleucia on the Tigris",
+     "hex": "115_-15",
+     "hexPx": 26,
+     "notes": [
+      "polities_battles:328"
+     ],
+     "at": [
+      44.52,
+      33.1
+     ]
+    },
+    {
+     "title": "Ctesiphon falls",
+     "hex": "116_-15",
+     "hexPx": 26,
+     "notes": [
+      "polities_battles:329"
+     ],
+     "at": [
+      44.58,
+      33.09
+     ]
+    },
+    {
+     "title": "At the Persian Gulf",
+     "hex": "133_-22",
+     "hexPx": 20,
+     "notes": [
+      "polities_battles:330"
+     ],
+     "at": [
+      47.95,
+      30.52
+     ]
+    },
+    {
+     "title": "Revolt in Cyrene",
+     "city": "cyrene",
+     "hexPx": 26,
+     "notes": [
+      "polities_battles:334",
+      "rostovtzeff:663"
+     ]
+    },
+    {
+     "title": "Hatra holds out",
+     "city": "hatra",
+     "hexPx": 28,
+     "notes": [
+      "polities_battles:332"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "legions-117",
+   "title": "Rhine and Danube legions in 117",
+   "emblem": "armee",
+   "intro": "Where the legions of the northern frontier stood in the last year of Trajan, after Ritterling's history of the legions.",
+   "stops": [
+    {
+     "title": "Vetera",
+     "city": "colonia-ulpia-traiana",
+     "hexPx": 32,
+     "notes": [
+      "military_legions:14",
+      "military_legions:68"
+     ]
+    },
+    {
+     "title": "Mogontiacum",
+     "city": "mogontiacum",
+     "hexPx": 32,
+     "notes": [
+      "military_legions:29"
+     ]
+    },
+    {
+     "title": "Argentorate",
+     "city": "argentoratum",
+     "hexPx": 32,
+     "notes": [
+      "military_legions:17"
+     ]
+    },
+    {
+     "title": "Vindobona",
+     "city": "vindobona",
+     "hexPx": 32,
+     "notes": [
+      "military_legions:20"
+     ]
+    },
+    {
+     "title": "Carnuntum",
+     "city": "carnuntum-2",
+     "hexPx": 32,
+     "notes": [
+      "military_legions:24",
+      "military_legions:103"
+     ]
+    },
+    {
+     "title": "Brigetio",
+     "city": "brigetio",
+     "hexPx": 32,
+     "notes": [
+      "military_legions:30"
+     ]
+    },
+    {
+     "title": "Aquincum",
+     "city": "aquincum",
+     "hexPx": 32,
+     "notes": [
+      "military_legions:4"
+     ]
+    },
+    {
+     "title": "Apulum",
+     "city": "apulum-2",
+     "hexPx": 30,
+     "notes": [
+      "military_legions:23"
+     ]
+    },
+    {
+     "title": "Novae",
+     "city": "novae-moesia-inferior",
+     "hexPx": 30,
+     "notes": [
+      "military_legions:2"
+     ]
+    },
+    {
+     "title": "Durostorum",
+     "city": "durostorum",
+     "hexPx": 30,
+     "notes": [
+      "military_legions:21"
+     ]
+    },
+    {
+     "title": "Troesmis",
+     "city": "troesmis",
+     "hexPx": 30,
+     "notes": [
+      "military_legions:12"
+     ]
+    }
+   ]
+  }
+ ]
+}

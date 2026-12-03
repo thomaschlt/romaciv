@@ -1,0 +1,137 @@
+/* ROMACIV — Advisors module (prefix .adv-). Tokens: css/style.css. */
+
+/* ---------- medal (SVG emblem, no face) ---------- */
+.adv-medal {
+  --adv-size: 48px; --adv-medal-bg: var(--purple-deep);
+  position: relative; flex: none; display: inline-grid; place-items: center;
+  width: calc(var(--adv-size) + 8px); height: calc(var(--adv-size) + 8px); border-radius: 50%;
+  color: var(--parchment);
+  background: radial-gradient(circle at 35% 30%, var(--purple-2), var(--purple-deep) 75%);
+  box-shadow: inset 0 0 0 2px var(--bronze), inset 0 0 0 4px rgba(0, 0, 0, .35), 0 1px 3px rgba(0, 0, 0, .5);
+}
+.adv-medal__svg { width: calc(var(--adv-size) * .78); height: calc(var(--adv-size) * .78); }
+.adv-medal.is-active { box-shadow: inset 0 0 0 2px var(--bronze-2), inset 0 0 0 4px rgba(0, 0, 0, .35), 0 0 0 2px rgba(226, 187, 114, .35), 0 2px 8px rgba(0, 0, 0, .5); }
+.adv-medal__mono {
+  position: absolute; left: 50%; bottom: -7px; transform: translateX(-50%);
+  padding: 1px 6px; border-radius: 8px; white-space: nowrap;
+  background: var(--bronze); color: var(--accent-ink, #1b0f08);
+  font: 700 8.5px/1.4 var(--font-title); letter-spacing: .12em;
+}
+
+/* ---------- advisors strip ---------- */
+.adv-strip {
+  display: flex; gap: 2px; overflow-x: auto; scrollbar-width: thin; scrollbar-color: var(--bronze-dim) transparent;
+  margin: -6px -8px 12px; padding: 4px 4px 8px; border-bottom: 1px solid var(--line);
+}
+.adv-strip__item {
+  flex: none; display: flex; flex-direction: column; align-items: center; gap: 4px; width: 58px; padding: 4px 2px;
+  border: 0; border-radius: var(--radius-s); background: transparent; color: var(--ink-dim); cursor: pointer;
+  opacity: .78; transition: opacity .15s, background .15s;
+}
+.adv-strip__item:hover { opacity: 1; background: rgba(201, 151, 74, .08); }
+.adv-strip__item[aria-current="true"] { opacity: 1; color: var(--bronze-2); }
+.adv-strip__item:focus-visible { outline: none; box-shadow: var(--focus); }
+.adv-strip__label { font: 600 9px/1.15 var(--font-title); letter-spacing: .03em; text-transform: uppercase; text-align: center; max-width: 100%; min-height: 2.3em; hyphens: manual; overflow-wrap: normal; }
+
+/* ---------- conseil (vue d'ensemble) ---------- */
+.adv-council { display: grid; grid-template-columns: 1fr; gap: 8px; margin: 0 0 18px; }
+.adv-council__card {
+  display: flex; gap: 12px; align-items: flex-start; text-align: left; cursor: pointer; padding: 10px 12px 12px;
+  border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel-2); color: var(--ink);
+  transition: border-color .15s, background .15s;
+}
+.adv-council__card:hover { border-color: var(--bronze); background: var(--panel-3); }
+.adv-council__card:focus-visible { outline: none; box-shadow: var(--focus); }
+.adv-council__body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.adv-council__name { font: 600 13px/1.2 var(--font-title); letter-spacing: .08em; text-transform: uppercase; color: var(--bronze-2); }
+.adv-council__author { font: 500 15px/1.25 var(--font-serif); }
+.adv-council__constat { font-size: var(--fs-s); color: var(--ink-2); line-height: 1.35; margin-top: 2px; }
+
+/* ---------- advisor sheet ---------- */
+.adv-hero { display: flex; gap: 14px; align-items: center; margin: 4px 0 10px; }
+.adv-hero__txt { min-width: 0; }
+.adv-hero__name { margin: 0; font: 700 19px/1.15 var(--font-title); letter-spacing: .06em; color: var(--bronze-2); }
+.adv-hero__role { font: italic 500 16px/1.3 var(--font-serif); color: var(--ink-2); }
+.adv-hero__author { font-size: var(--fs-s); color: var(--ink-dim); margin-top: 2px; }
+.adv-hero__author b { color: var(--ink); font-weight: 600; }
+
+/* "the advisor speaks" bubble */
+.adv-speech { margin: 0 0 18px; }
+.adv-speech__bubble {
+  position: relative; margin-left: 22px; padding: 12px 14px 10px;
+  background: linear-gradient(180deg, var(--parchment), var(--parchment-2)); color: var(--ink-dark);
+  border: 1px solid var(--bronze); border-radius: 10px; box-shadow: 0 4px 14px rgba(0, 0, 0, .35);
+  animation: adv-speak .35s ease-out;
+}
+.adv-speech__bubble::before {
+  content: ""; position: absolute; top: -9px; left: 22px; width: 16px; height: 16px;
+  background: var(--parchment); border-left: 1px solid var(--bronze); border-top: 1px solid var(--bronze); transform: rotate(45deg);
+}
+.adv-speech__text { margin: 0 0 8px; font: italic 500 17px/1.45 var(--font-serif); }
+.adv-speech__foot { display: flex; align-items: flex-end; gap: 10px; justify-content: space-between; }
+.adv-speech__foot .adv-cite { color: #5b4630; }
+.adv-speech__foot .adv-cite a { color: var(--purple); }
+.adv-speech__foot .adv-linkbtn { color: var(--purple); flex: none; }
+.adv-speech .badge--attested { color: #3f7a32; }
+@keyframes adv-speak { from { opacity: 0; transform: translateY(-4px) scale(.98); } }
+@media (prefers-reduced-motion: reduce) { .adv-speech__bubble { animation: none; } }
+
+/* quantified findings */
+.adv-constat { padding: 10px 12px; margin: 0 0 8px; border: 1px solid var(--line); border-left: 3px solid var(--bronze); border-radius: var(--radius-s); background: var(--panel-2); }
+.adv-constat__head { display: flex; align-items: center; gap: 8px; }
+.adv-constat__v { font: 600 21px/1.1 var(--font-ui); font-variant-numeric: tabular-nums; color: var(--ink); cursor: help; }
+.adv-constat__v small { font: 500 12px/1 var(--font-ui); color: var(--ink-dim); }
+.adv-constat__text { margin: 4px 0 6px; font-size: var(--fs-m); line-height: 1.4; color: var(--ink-2); }
+.adv-constat__foot { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.adv-constat__map { margin-left: auto; }
+.adv-constat__note { margin-top: 6px; padding: 5px 8px; border-radius: var(--radius-s); background: var(--info-bg); border: 1px solid var(--info-line); font-size: var(--fs-xs); color: var(--ink-2); }
+.adv-constat__note[hidden] { display: none; }
+
+/* theme filters */
+.adv-chips { display: flex; flex-wrap: wrap; gap: 4px; margin: 0 0 10px; }
+.adv-chip {
+  padding: 3px 9px; border-radius: 12px; cursor: pointer; border: 1px solid var(--line); background: var(--panel-2);
+  color: var(--ink-2); font: 500 var(--fs-xs)/1.3 var(--font-ui); white-space: nowrap;
+}
+.adv-chip:hover { border-color: var(--bronze); color: var(--ink); }
+.adv-chip[aria-pressed="true"] { background: var(--purple); border-color: var(--purple-2); color: var(--parchment); }
+.adv-select { display: flex; align-items: center; gap: 8px; font-size: var(--fs-s); color: var(--ink-dim); margin: 0 0 10px; }
+.adv-select .select { flex: 1; min-width: 0; }
+
+/* citations */
+.adv-quote { margin: 0 0 12px; padding: 8px 12px 10px; border-left: 3px solid var(--bronze); background: rgba(201, 151, 74, .06); border-radius: 0 var(--radius-s) var(--radius-s) 0; }
+.adv-quote__who { display: flex; align-items: center; gap: 6px; margin: 0 0 4px; font: 600 10.5px/1 var(--font-title); letter-spacing: .08em; text-transform: uppercase; color: var(--bronze); }
+.adv-quote__who .adv-medal { box-shadow: inset 0 0 0 1.5px var(--bronze); }
+.adv-quote__text { margin: 0; font: italic 500 16px/1.45 var(--font-serif); color: var(--ink); }
+.adv-quote figcaption { margin-top: 5px; }
+.adv-quote__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin-top: 6px; }
+.adv-cite { display: block; font: 400 var(--fs-xs)/1.4 var(--font-ui); color: var(--ink-dim); font-style: normal; }
+.adv-cite__author { color: var(--ink-2); font-weight: 600; }
+.adv-cite i { font-style: italic; }
+.adv-cite__link { color: var(--link); white-space: nowrap; }
+.adv-theme { font-size: 10px; letter-spacing: .05em; text-transform: uppercase; color: var(--ink-dim); padding: 1px 6px; border: 1px dashed var(--line); border-radius: 10px; }
+.adv-places { display: contents; }
+.adv-place { cursor: pointer; font: inherit; font-size: var(--fs-xs); }
+.adv-place:hover { border-color: var(--bronze-2); color: var(--parchment); }
+.adv-place--region { opacity: .8; }
+
+/* boutons-liens */
+.adv-linkbtn {
+  border: 0; background: none; padding: 0; cursor: pointer; color: var(--link);
+  font: 500 var(--fs-xs)/1.3 var(--font-ui); border-bottom: 1px dotted currentColor;
+}
+.adv-linkbtn:hover { border-bottom-style: solid; }
+.adv-linkbtn--lead { font: inherit; font-weight: 600; }
+.section__title .adv-linkbtn { font: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit; }
+
+/* section insertable into the City View (RC.advisors.cityQuotes) */
+.adv-cityquotes .adv-quote__text { font-size: 15px; }
+
+/* parchemin clair */
+.parchment .adv-quote, :root[data-theme="light"] .adv-quote { background: rgba(110, 70, 30, .06); }
+.parchment .adv-medal, :root[data-theme="light"] .adv-medal { color: var(--parchment); }
+
+@media (max-width: 720px) {
+  .adv-hero .adv-medal { --adv-size: 56px !important; }
+  .adv-speech__bubble { margin-left: 8px; }
+}

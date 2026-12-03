@@ -1,0 +1,19 @@
+/* ROMACIV v8 — Roman world feature toggles (js/features.js): Lenses-panel group, lens-bar quick toggles,
+   City View / province panel sections. Prefix .rw- */
+.rw-ovs { margin-top: 10px; }
+.rw-help { margin: 0 0 6px; }
+.rw-grp { margin: 6px 0 2px; }
+.rw-grp__t { font: 600 10.5px/1.3 var(--font-serif, Cinzel, Georgia, serif); letter-spacing: .08em; text-transform: uppercase; color: var(--bronze-2); margin: 6px 0 2px; }
+.rw-ov { display: flex; align-items: center; gap: 4px; }
+.rw-reset { margin-top: 8px; }
+.rw-dock .lens-dock__sep { background: rgba(226, 187, 114, .8); }
+.lbar__b.rw-q[aria-pressed="true"] { background: linear-gradient(180deg, #8e2f68, #6e1f4f); color: #fff1d8; border-color: var(--bronze-2, #e2bb72); }
+.lbar__b.rw-q[aria-pressed="true"] .lbar__i { color: #f6d27c; }
+.rw-section .rw-block { margin: 6px 0 10px; padding: 6px 8px; border-left: 3px solid var(--bronze, #c9974a); background: rgba(110, 31, 79, .14); border-radius: 0 var(--radius-s, 4px) var(--radius-s, 4px) 0; }
+.rw-block__t { font: 600 11px/1.3 var(--font-serif, Cinzel, Georgia, serif); letter-spacing: .06em; text-transform: uppercase; color: var(--bronze-2, #e2bb72); margin-bottom: 3px; }
+.rw-block__b { font-size: 12.5px; line-height: 1.4; }
+.rw-block__b .tt__card { max-height: none; overflow: visible; }
+.rw-block__b .tt__title { font-size: 13.5px; }
+.rw-hex { margin-top: 6px; padding-top: 5px; border-top: 1px solid var(--line, rgba(201, 151, 74, .35)); }
+.rw-hover { font-size: 11.5px; }
+.rw-block__b .fm-city__h { display: none; } /* the block title already says "Walls in 117" */

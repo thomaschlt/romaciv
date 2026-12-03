@@ -1,0 +1,1170 @@
+{
+ "generated": "2026-12-01",
+ "usage": "displayed value = hexes.cols[lens.column][i] / lens.scale_divisor; stats_empire computed over zones 0–1",
+ "lenses": [
+  {
+   "key": "pop",
+   "column": "pop",
+   "scale_divisor": 1,
+   "name_fr": "Population (HYDE)",
+   "description_fr": "Modeled population of the hex around AD 100 (HYDE 3.2.1, sum of 5′ cells). Per-country model distributed by weighting: the fine distribution is a model assumption.",
+   "sources": [
+    "hyde32"
+   ],
+   "status": "modeled",
+   "unit": "inhabitants",
+   "color_scale": {
+    "type": "sequential",
+    "transform": "quantile",
+    "domain": [
+     0,
+     179382
+    ],
+    "clamp": true,
+    "colors": [
+     "#fff7d6",
+     "#fde49c",
+     "#f9b552",
+     "#ea7a2b",
+     "#c8442a",
+     "#8b1e2e"
+    ],
+    "zero_is_empty": true,
+    "breaks": [
+     1,
+     326,
+     1055.6,
+     1771,
+     2427.4,
+     3092,
+     3904,
+     4909.1,
+     6334.4,
+     8979.2,
+     179382
+    ]
+   },
+   "null_label": "no data",
+   "stats_empire": {
+    "min": 0,
+    "max": 179382,
+    "p99": 32862.27,
+    "n_nonnull": 10168,
+    "n_nonzero": 9134
+   },
+   "caveat_fr": "HYDE distributes a population per country: large cities are strongly underestimated (Rome's hex has far fewer inhabitants than the city according to Hanson); do not compare with city populations."
+  },
+  {
+   "key": "popd",
+   "column": "popd",
+   "scale_divisor": 10,
+   "name_fr": "Population density (HYDE)",
+   "description_fr": "Inhabitants per km² of land, HYDE 3.2.1 around AD 100.",
+   "sources": [
+    "hyde32"
+   ],
+   "status": "modeled",
+   "unit": "inhab./km²",
+   "color_scale": {
+    "type": "sequential",
+    "transform": "quantile",
+    "domain": [
+     0,
+     621.7
+    ],
+    "clamp": true,
+    "colors": [
+     "#fff7d6",
+     "#fde49c",
+     "#f9b552",
+     "#ea7a2b",
+     "#c8442a",
+     "#8b1e2e"
+    ],
+    "zero_is_empty": true,
+    "breaks": [
+     0.1,
+     1.1,
+     2.6,
+     4.1,
+     5.2,
+     6.5,
+     8.1,
+     10.2,
+     13.2,
+     19.1,
+     621.7
+    ]
+   },
+   "null_label": "no data",
+   "stats_empire": {
+    "min": 0,
+    "max": 621.7,
+    "p99": 72.212,
+    "n_nonnull": 10089,
+    "n_nonzero": 9031
+   },
+   "caveat_fr": "HYDE per-country model, distributed by weighting: the fine distribution is not an observation."
+  },
+  {
+   "key": "inscriptions",
+   "column": "inscr",
+   "scale_divisor": 1,
+   "name_fr": "Latin inscriptions",
+   "description_fr": "Number of dated Latin inscriptions (50 BC–AD 350) located in the hex (LIRE = EDH + EDCS). The Greek East is under-represented.",
+   "sources": [
+    "inscriptions"
+   ],
+   "status": "attested",
+   "unit": "inscriptions",
+   "color_scale": {
+    "type": "sequential",
+    "transform": "log",
+    "domain": [
+     0,
+     204
+    ],
+    "clamp": true,
+    "colors": [
+     "#f6f1fa",
+     "#ddcbe9",
+     "#bc9fd5",
+     "#9570bd",
+     "#6c449e",
+     "#431e72"
+    ],
+    "zero_is_empty": true
+   },
+   "null_label": "no data",
+   "stats_empire": {
+    "min": 0,
+    "max": 65658,
+    "p99": 204,
+    "n_nonnull": 10168,
+    "n_nonzero": 3695
+   }
+  },
+  {
+   "key": "cults",
+   "column": "cult",
+   "scale_divisor": 1,
+   "name_fr": "Cult sites",
+   "description_fr": "Distinct non-Christian cult sites (temples, sanctuaries, mithraea, synagogues, imperial cult…; cross-source duplicates removed), active around 117 or undated: places whose source period excludes 117 (e.g. abandoned Babylonian temples) are removed; undated ones may be later.",
+   "sources": [
+    "cult_sites",
+    "pleiades_cult_sites",
+    "wikidata_cult_sites",
+    "darmc_temples"
+   ],
+   "status": "attested",
+   "unit": "places",
+   "color_scale": {
+    "type": "sequential",
+    "transform": "log",
+    "domain": [
+     0,
+     4
+    ],
+    "clamp": true,
+    "colors": [
+     "#f6f1fa",
+     "#ddcbe9",
+     "#bc9fd5",
+     "#9570bd",
+     "#6c449e",
+     "#431e72"
+    ],
+    "zero_is_empty": true
+   },
+   "null_label": "no data",
+   "stats_empire": {
+    "min": 0,
+    "max": 98,
+    "p99": 4,
+    "n_nonnull": 10168,
+    "n_nonzero": 993
+   },
+   "caveat_fr": "Undated sites kept: some may be later than 117."
+  },
+  {
+   "key": "legions",
+   "column": "legion",
+   "scale_divisor": 1,
+   "name_fr": "Legions (117)",
+   "description_fr": "Legionary camps occupied in AD 117 in the hex. Legions without a located camp are missing (listed in the Legions panel).",
+   "sources": [
+    "legions_117",
+    "wikipedia_legions",
+    "wikidata_military",
+    "military_legions"
+   ],
+   "status": "attested",
+   "unit": "legions",
+   "color_scale": {
+    "type": "sequential",
+    "transform": "linear",
+    "domain": [
+     0,
+     2
+    ],
+    "clamp": true,
+    "colors": [
+     "#eeeeee",
+     "#d6c7c4",
+     "#c19a92",
+     "#ac6c61",
+     "#943f33",
+     "#6b1a12"
+    ],
+    "zero_is_empty": false
+   },
+   "null_label": "no data",
+   "stats_empire": {
+    "min": 0,
+    "max": 2,
+    "p99": 0,
+    "n_nonnull": 10168,
+    "n_nonzero": 26
+   }
+  },
+  {
+   "key": "forts",
+   "column": "fort",
+   "scale_divisor": 1,
+   "name_fr": "Active forts (117)",
+   "description_fr": "Deduplicated forts, camps and fortlets with a period (Pleiades 'roman' or Wikidata dates) covering 117 — period covering 117, not occupation dated to 117.",
+   "sources": [
+    "forts",
+    "pleiades",
+    "wikidata_forts"
+   ],
+   "status": "inferred",
+   "unit": "forts",
+   "color_scale": {
+    "type": "sequential",
+    "transform": "log",
+    "domain": [
+     0,
+     2
+    ],
+    "clamp": true,
+    "colors": [
+     "#eeeeee",
+     "#d6c7c4",
+     "#c19a92",
+     "#ac6c61",
+     "#943f33",
+     "#6b1a12"
+    ],
+    "zero_is_empty": true
+   },
+   "null_label": "no data",
+   "stats_empire": {
+    "min": 0,
+    "max": 9,
+    "p99": 2,
+    "n_nonnull": 10168,
+    "n_nonzero": 777
+   },
+   "caveat_fr": "Period covering 117 (Pleiades 'roman' = 30 BC–AD 300), not an occupation dated to 117: a fort may be earlier (abandoned) or later."
+  },
+  {
+   "key": "mines",
+   "column": "mines",
+   "scale_divisor": 1,
+   "name_fr": "Mines",
+   "description_fr": "Ancient mines (all metals) after DARMC → OxREP deduplication; saltworks excluded.",
+   "sources": [
+    "oxrep_mines",
+    "darmc_mines"
+   ],
+   "status": "attested",
+   "unit": "sites",
+   "color_scale": {
+    "type": "sequential",
+    "transform": "log",
+    "domain": [
+     0,
+     4
+    ],
+    "clamp": true,
+    "colors": [
+     "#f2efe4",
+     "#d9cfae",
+     "#b9a77a",
+     "#957d50",
+     "#6e5532",
+     "#4a3520"
+    ],
+    "zero_is_empty": true
+   },
+   "null_label": "no data",
+   "stats_empire": {
+    "min": 0,
+    "max": 67,
+    "p99": 4,
+    "n_nonnull": 10168,
+    "n_nonzero": 777
+   }
+  },
+  {
+   "key": "wrecks",
+   "column": "wrecks",
+   "scale_divisor": 1,
+   "name_fr": "Shipwrecks (maritime trade)",
+   "description_fr": "Shipwrecks of all periods (550 BC–AD 1500); wrecks at sea are counted in the nearest coastal hex.",
+   "sources": [
+    "oxrep_shipwrecks",
+    "darmc_shipwrecks"
+   ],
+   "status": "attested",
+   "unit": "shipwrecks",
+   "color_scale": {
+    "type": "sequential",
+    "transform": "log",
+    "domain": [
+     0,
+     4.33
+    ],
+    "clamp": true,
+    "colors": [
+     "#f1f6fb",
+     "#c9dcef",
+     "#8fbbe0",
+     "#4d93c8",
+     "#2068a8",
+     "#0b3f75"
+    ],
+    "zero_is_empty": true
+   },
+   "null_label": "no data",
+   "stats_empire": {
+    "min": 0,
+    "max": 73,
+    "p99": 4.33,
+    "n_nonnull": 10168,
+    "n_nonzero": 525
+   },
+   "caveat_fr": "All periods (550 BC–AD 1500), not a 117 snapshot."
+  },
+  {
+   "key": "hoards",
+   "column": "hoards",
+   "scale_divisor": 1,
+   "name_fr": "Coin hoards",
+   "description_fr": "Coin hoards (CHRE, type Hoard or Hoard?), all closing dates.",
+   "sources": [
+    "coin_hoards"
+   ],
+   "status": "attested",
+   "unit": "hoards",
+   "color_scale": {
+    "type": "sequential",
+    "transform": "log",
+    "domain": [
+     0,
+     18
+    ],
+    "clamp": true,
+    "colors": [
+     "#fbf6e6",
+     "#f1dc9b",
+     "#e3bd4f",
+     "#c99422",
+     "#9c6b12",
+     "#664308"
+    ],
+    "zero_is_empty": true
+   },
+   "null_label": "no data",
+   "stats_empire": {
+    "min": 0,
+    "max": 316,
+    "p99": 18,
+    "n_nonnull": 10168,
+    "n_nonzero": 2810
+   },
+   "caveat_fr": "All closing dates, not a 117 snapshot."
+  },
+  {
+   "key": "orbis",
+   "column": "orbis_days",
+   "scale_divisor": 10,
+   "name_fr": "Time from Rome (ORBIS)",
+   "description_fr": "Duration of the fastest trip from Rome to the nearest ORBIS site (ORBIS model, conditions c. AD 200). If that site is more than 50 km away, the value is unreliable (hatched).",
+   "sources": [
+    "orbis"
+   ],
+   "status": "modeled",
+   "unit": "days",
+   "color_scale": {
+    "type": "sequential",
+    "transform": "linear",
+    "domain": [
+     0,
+     40.1
+    ],
+    "clamp": true,
+    "colors": [
+     "#1a6e3c",
+     "#62b057",
+     "#d4ebb0",
+     "#fde49c",
+     "#ea7a2b",
+     "#8b1e2e"
+    ],
+    "zero_is_empty": false
+   },
+   "null_label": "no data",
+   "stats_empire": {
+    "min": 0,
+    "max": 44.6,
+    "p99": 40.1,
+    "n_nonnull": 9238,
+    "n_nonzero": 9235
+   },
+   "reliability_column": "orbis_dist",
+   "reliable_if_lte": 50
+  },
+  {
+   "key": "days_from_rome",
+   "column": "days_rome",
+   "scale_divisor": 10,
+   "name_fr": "Days from Rome",
+   "description_fr": "Fastest journey from Rome to the city in the hex in the ORBIS network (July, conditions c. AD 200; road, river and sea), from the city's own ORBIS site (ORBIS v2 network, verified) or the ORBIS value of the city table. Only hexes with a city; several cities → the shortest time. Same value as in the City View.",
+   "sources": [
+    "orbis",
+    "ancient_travel"
+   ],
+   "status": "modeled",
+   "unit": "days",
+   "color_scale": {
+    "type": "sequential",
+    "transform": "linear",
+    "domain": [
+     0,
+     37.462
+    ],
+    "clamp": true,
+    "colors": [
+     "#1a6e3c",
+     "#62b057",
+     "#d4ebb0",
+     "#fde49c",
+     "#ea7a2b",
+     "#8b1e2e"
+    ],
+    "zero_is_empty": false
+   },
+   "null_label": "no data",
+   "stats_empire": {
+    "min": 0,
+    "max": 44.6,
+    "p99": 37.462,
+    "n_nonnull": 470,
+    "n_nonzero": 469
+   },
+   "caveat_fr": "ORBIS is a model of the Roman network around AD 200, not a record of journeys in 117; values only for hexes containing a city."
+  },
+  {
+   "key": "roads",
+   "column": "road_km",
+   "scale_divisor": 1,
+   "name_fr": "Roads",
+   "description_fr": "Km of land roads (main + secondary) from Itiner-e, all certainty levels. Network c. 300 BC–AD 300, not a 117 snapshot.",
+   "sources": [
+    "itinere_live"
+   ],
+   "status": "inferred",
+   "unit": "km",
+   "color_scale": {
+    "type": "sequential",
+    "transform": "linear",
+    "domain": [
+     0,
+     112
+    ],
+    "clamp": true,
+    "colors": [
+     "#f2efe4",
+     "#d9cfae",
+     "#b9a77a",
+     "#957d50",
+     "#6e5532",
+     "#4a3520"
+    ],
+    "zero_is_empty": false
+   },
+   "null_label": "no data",
+   "stats_empire": {
+    "min": 0,
+    "max": 220,
+    "p99": 112,
+    "n_nonnull": 10168,
+    "n_nonzero": 7026
+   },
+   "caveat_fr": "Itiner-e network c. 300 BC–AD 300: some roads are later than 117."
+  },
+  {
+   "key": "aqueducts",
+   "column": "aqueduct_km",
+   "scale_divisor": 10,
+   "name_fr": "Aqueducts",
+   "description_fr": "Km of aqueducts (DARMC segments from the Barrington Atlas + TIB, undated). License CC BY-NC-SA.",
+   "sources": [
+    "darmc_aqueducts"
+   ],
+   "status": "attested",
+   "unit": "km",
+   "color_scale": {
+    "type": "sequential",
+    "transform": "log",
+    "domain": [
+     0,
+     13.5
+    ],
+    "clamp": true,
+    "colors": [
+     "#f1f6fb",
+     "#c9dcef",
+     "#8fbbe0",
+     "#4d93c8",
+     "#2068a8",
+     "#0b3f75"
+    ],
+    "zero_is_empty": true
+   },
+   "null_label": "no data",
+   "stats_empire": {
+    "min": 0,
+    "max": 159.4,
+    "p99": 13.5,
+    "n_nonnull": 10168,
+    "n_nonzero": 398
+   },
+   "caveat_fr": "Undated segments (Barrington / TIB): some are later than 117."
+  },
+  {
+   "key": "disasters",
+   "column": "disasters",
+   "scale_divisor": 1,
+   "name_fr": "Disasters",
+   "description_fr": "Distinct events (earthquakes + tsunamis with validity ≥ 3 + eruptions), all dates; a tsunami linked to an earthquake in the same hex counts once. Epidemics (without coordinates) are shown on the timeline.",
+   "sources": [
+    "disasters",
+    "noaa_earthquakes",
+    "noaa_tsunamis",
+    "noaa_volcanoes",
+    "gvp_eruptions"
+   ],
+   "status": "inferred",
+   "unit": "events",
+   "color_scale": {
+    "type": "sequential",
+    "transform": "linear",
+    "domain": [
+     0,
+     16
+    ],
+    "clamp": true,
+    "colors": [
+     "#eeeeee",
+     "#d6c7c4",
+     "#c19a92",
+     "#ac6c61",
+     "#943f33",
+     "#6b1a12"
+    ],
+    "zero_is_empty": false
+   },
+   "null_label": "no data",
+   "stats_empire": {
+    "min": 0,
+    "max": 16,
+    "p99": 0,
+    "n_nonnull": 10168,
+    "n_nonzero": 85
+   },
+   "caveat_fr": "All dates (including after 117)."
+  },
+  {
+   "key": "christianization",
+   "column": "chr_century",
+   "scale_divisor": 1,
+   "name_fr": "Christianization (century)",
+   "description_fr": "Century of the first attestation of a Christian community according to scholarly atlases (Fousek et al. 2018: before 100/200/304; DARMC: bishoprics of 600). Value = century of the terminus ante quem (1 = before 100, 6 = before 600). Traditional Wikidata dates are discarded.",
+   "sources": [
+    "fousek2018_christian",
+    "darmc_bishoprics_600",
+    "christian_communities"
+   ],
+   "status": "attested",
+   "unit": "century AD",
+   "color_scale": {
+    "type": "ordinal",
+    "domain": [
+     1,
+     6
+    ],
+    "colors": [
+     "#1a6e3c",
+     "#62b057",
+     "#d4ebb0",
+     "#fde49c",
+     "#ea7a2b",
+     "#8b1e2e"
+    ],
+    "zero_is_empty": false,
+    "labels": {
+     "1": "before 100",
+     "2": "before 200",
+     "3": "before 304",
+     "6": "before 600 (bishoprics)"
+    }
+   },
+   "null_label": "no data",
+   "stats_empire": {
+    "min": 1,
+    "max": 6,
+    "p99": 6,
+    "n_nonnull": 1625,
+    "n_nonzero": 1625
+   },
+   "caveat_fr": "Century of first attestation: values 6 (bishoprics around 600) and 3 (before 304) describe a situation later than 117; in 117 only the 'before 100' communities are solid."
+  },
+  {
+   "key": "culture",
+   "column": "culture",
+   "scale_divisor": 1,
+   "name_fr": "Culture (yield)",
+   "description_fr": "Culture score 0–8 (inscriptions + entertainment buildings); rules under \"?\".",
+   "sources": [
+    "inscriptions",
+    "monuments"
+   ],
+   "status": "modeled",
+   "unit": "score 0–8",
+   "color_scale": {
+    "type": "ordinal",
+    "domain": [
+     0,
+     8
+    ],
+    "colors": [
+     "#00000000",
+     "#f4efe1",
+     "#efe0b5",
+     "#e6c77e",
+     "#d9a84d",
+     "#c4832d",
+     "#a35d1f",
+     "#7d3e16",
+     "#55260e"
+    ],
+    "zero_is_empty": true
+   },
+   "null_label": "no data",
+   "stats_empire": {
+    "min": 0,
+    "max": 8,
+    "p99": 8,
+    "n_nonnull": 10168,
+    "n_nonzero": 3305
+   },
+   "caveat_fr": "Undated buildings kept (buildings dated after 117 are excluded); Latin inscriptions only."
+  },
+  {
+   "key": "relief",
+   "column": "relief_m",
+   "scale_divisor": 1,
+   "name_fr": "Relief (elevation range)",
+   "description_fr": "Internal elevation range of the hex (max − min, ETOPO 2022).",
+   "sources": [
+    "etopo2022"
+   ],
+   "status": "attested",
+   "unit": "m",
+   "color_scale": {
+    "type": "sequential",
+    "transform": "linear",
+    "domain": [
+     0,
+     2168.93
+    ],
+    "clamp": true,
+    "colors": [
+     "#f2efe4",
+     "#d9cfae",
+     "#b9a77a",
+     "#957d50",
+     "#6e5532",
+     "#4a3520"
+    ],
+    "zero_is_empty": false
+   },
+   "null_label": "no data",
+   "stats_empire": {
+    "min": 0,
+    "max": 3252,
+    "p99": 2168.93,
+    "n_nonnull": 10102,
+    "n_nonzero": 10071
+   }
+  },
+  {
+   "key": "elevation",
+   "column": "elev_m",
+   "scale_divisor": 1,
+   "name_fr": "Mean elevation",
+   "description_fr": "Mean elevation of the hex's land (ETOPO 2022).",
+   "sources": [
+    "etopo2022"
+   ],
+   "status": "attested",
+   "unit": "m",
+   "color_scale": {
+    "type": "sequential",
+    "transform": "linear",
+    "domain": [
+     0,
+     2102.99
+    ],
+    "clamp": true,
+    "colors": [
+     "#f2efe4",
+     "#d9cfae",
+     "#b9a77a",
+     "#957d50",
+     "#6e5532",
+     "#4a3520"
+    ],
+    "zero_is_empty": false
+   },
+   "null_label": "no data",
+   "stats_empire": {
+    "min": 0,
+    "max": 2801,
+    "p99": 2102.99,
+    "n_nonnull": 10102,
+    "n_nonzero": 10088
+   }
+  },
+  {
+   "key": "climate",
+   "column": "koppen",
+   "scale_divisor": 1,
+   "name_fr": "Climate (Köppen)",
+   "description_fr": "Dominant Köppen-Geiger class, recent climate 1991-2020 (Beck et al.). This is not the Roman climate.",
+   "sources": [
+    "koppen_beck"
+   ],
+   "status": "modeled",
+   "unit": "class",
+   "color_scale": {
+    "type": "categorical",
+    "dict": "koppen",
+    "colors": {
+     "BSh": "#f5a500",
+     "BSk": "#ffdc64",
+     "BWh": "#ff0000",
+     "BWk": "#ff9696",
+     "Cfa": "#c8ff50",
+     "Cfb": "#64ff50",
+     "Csa": "#ffff00",
+     "Csb": "#c8c800",
+     "Dfa": "#00ffff",
+     "Dfb": "#37c8ff",
+     "Dfc": "#007d7d",
+     "Dsa": "#ff00ff",
+     "Dsb": "#c800c8",
+     "ET": "#b2b2b2"
+    },
+    "color_source": "conventional legend of Beck et al. 2018"
+   },
+   "null_label": "no data",
+   "stats_empire": {
+    "min": 0,
+    "max": 13,
+    "p99": 12,
+    "n_nonnull": 10144,
+    "n_nonzero": 9834
+   },
+   "caveat_fr": "Present-day climate (1991-2020), not the Roman climate."
+  },
+  {
+   "key": "cropland",
+   "column": "crop_pct",
+   "scale_divisor": 1,
+   "name_fr": "Cropland",
+   "description_fr": "Share of the hex under cropland around AD 100 (HYDE 3.2.1).",
+   "sources": [
+    "hyde32"
+   ],
+   "status": "modeled",
+   "unit": "% of the hex",
+   "color_scale": {
+    "type": "sequential",
+    "transform": "linear",
+    "domain": [
+     0,
+     91
+    ],
+    "clamp": true,
+    "colors": [
+     "#f4f9e9",
+     "#d4ebb0",
+     "#a2d17b",
+     "#62b057",
+     "#2d8a43",
+     "#0f5b2e"
+    ],
+    "zero_is_empty": false
+   },
+   "null_label": "no data",
+   "stats_empire": {
+    "min": 0,
+    "max": 100,
+    "p99": 91,
+    "n_nonnull": 10089,
+    "n_nonzero": 7152
+   }
+  },
+  {
+   "key": "ports",
+   "column": "ports",
+   "scale_divisor": 1,
+   "name_fr": "Ports",
+   "description_fr": "De Graauw ports and anchorages, all categories (named by ancient authors, by modern authors, potential shelters).",
+   "sources": [
+    "darmc_ports_degraauw"
+   ],
+   "status": "inferred",
+   "unit": "ports",
+   "color_scale": {
+    "type": "sequential",
+    "transform": "linear",
+    "domain": [
+     0,
+     5
+    ],
+    "clamp": true,
+    "colors": [
+     "#f1f6fb",
+     "#c9dcef",
+     "#8fbbe0",
+     "#4d93c8",
+     "#2068a8",
+     "#0b3f75"
+    ],
+    "zero_is_empty": false
+   },
+   "null_label": "no data",
+   "stats_empire": {
+    "min": 0,
+    "max": 39,
+    "p99": 5,
+    "n_nonnull": 10168,
+    "n_nonzero": 1235
+   },
+   "caveat_fr": "All categories and all periods of mention."
+  },
+  {
+   "key": "people",
+   "column": "people",
+   "scale_divisor": 1,
+   "name_fr": "Famous people",
+   "description_fr": "Wikidata people born in the hex between 300 BC and AD 500 (P19 place, sometimes a homonymous modern city or a tradition).",
+   "sources": [
+    "wikidata_people"
+   ],
+   "status": "attested",
+   "unit": "people",
+   "color_scale": {
+    "type": "sequential",
+    "transform": "log",
+    "domain": [
+     0,
+     5
+    ],
+    "clamp": true,
+    "colors": [
+     "#f6f1fa",
+     "#ddcbe9",
+     "#bc9fd5",
+     "#9570bd",
+     "#6c449e",
+     "#431e72"
+    ],
+    "zero_is_empty": true
+   },
+   "null_label": "no data",
+   "stats_empire": {
+    "min": 0,
+    "max": 1061,
+    "p99": 5,
+    "n_nonnull": 10168,
+    "n_nonzero": 670
+   },
+   "caveat_fr": "People born between 300 BC and AD 500: includes figures later than 117."
+  },
+  {
+   "key": "arch_uncertainty",
+   "column": "arch_uncertainty",
+   "scale_divisor": 1,
+   "name_fr": "Archaeological uncertainty",
+   "description_fr": "Inverted index of documentary density: 100 = no document (inscriptions, Pleiades places, excavated sites). Measures the state of documentation, not ancient activity. Formula under \"?\" → Rules.",
+   "sources": [
+    "inscriptions",
+    "pleiades",
+    "monuments",
+    "oxrep_mines",
+    "oxrep_shipwrecks",
+    "coin_hoards"
+   ],
+   "status": "modeled",
+   "unit": "0–100",
+   "color_scale": {
+    "type": "sequential",
+    "transform": "linear",
+    "domain": [
+     0,
+     100
+    ],
+    "clamp": true,
+    "colors": [
+     "#eeeeee",
+     "#d6c7c4",
+     "#c19a92",
+     "#ac6c61",
+     "#943f33",
+     "#6b1a12"
+    ],
+    "zero_is_empty": false
+   },
+   "null_label": "no data",
+   "stats_empire": {
+    "min": 0,
+    "max": 100,
+    "p99": 100,
+    "n_nonnull": 9238,
+    "n_nonzero": 9231
+   },
+   "formula": "uncertainty = 100 × (1 − (idx_log(inscriptions) + idx_log(Pleiades places) + idx_log(excavated sites)) / 3)"
+  },
+  {
+   "key": "food",
+   "column": "food",
+   "scale_divisor": 1,
+   "name_fr": "Food (yield)",
+   "description_fr": "Food score 0–8 (HYDE cropland + 0.5 × pasture, +1 if river).",
+   "sources": [
+    "hyde32",
+    "naturalearth10m"
+   ],
+   "status": "modeled",
+   "unit": "score 0–8",
+   "color_scale": {
+    "type": "ordinal",
+    "domain": [
+     0,
+     8
+    ],
+    "colors": [
+     "#00000000",
+     "#f4efe1",
+     "#efe0b5",
+     "#e6c77e",
+     "#d9a84d",
+     "#c4832d",
+     "#a35d1f",
+     "#7d3e16",
+     "#55260e"
+    ],
+    "zero_is_empty": true
+   },
+   "null_label": "no data",
+   "stats_empire": {
+    "min": 0,
+    "max": 8,
+    "p99": 8,
+    "n_nonnull": 10168,
+    "n_nonzero": 9384
+   }
+  },
+  {
+   "key": "production",
+   "column": "production",
+   "scale_divisor": 1,
+   "name_fr": "Production (yield)",
+   "description_fr": "Production score 0–8 (mines, quarries, workshops, relief).",
+   "sources": [
+    "oxrep_mines",
+    "darmc_mines",
+    "oxrep_quarries",
+    "epnet_rod",
+    "figlinae_hispanae",
+    "samian_research",
+    "darmc_production",
+    "etopo2022"
+   ],
+   "status": "modeled",
+   "unit": "score 0–8",
+   "color_scale": {
+    "type": "ordinal",
+    "domain": [
+     0,
+     8
+    ],
+    "colors": [
+     "#00000000",
+     "#f4efe1",
+     "#efe0b5",
+     "#e6c77e",
+     "#d9a84d",
+     "#c4832d",
+     "#a35d1f",
+     "#7d3e16",
+     "#55260e"
+    ],
+    "zero_is_empty": true
+   },
+   "null_label": "no data",
+   "stats_empire": {
+    "min": 0,
+    "max": 8,
+    "p99": 8,
+    "n_nonnull": 10168,
+    "n_nonzero": 9322
+   },
+   "caveat_fr": "Mines, quarries and workshops: attested presence, exploitation in 117 not dated."
+  },
+  {
+   "key": "gold",
+   "column": "gold",
+   "scale_divisor": 1,
+   "name_fr": "Gold (yield)",
+   "description_fr": "Gold score 0–8 (hoards, shipwrecks, ports, roads, ORBIS accessibility).",
+   "sources": [
+    "coin_hoards",
+    "oxrep_shipwrecks",
+    "darmc_ports_degraauw",
+    "itinere_live",
+    "orbis"
+   ],
+   "status": "modeled",
+   "unit": "score 0–8",
+   "color_scale": {
+    "type": "ordinal",
+    "domain": [
+     0,
+     8
+    ],
+    "colors": [
+     "#00000000",
+     "#f4efe1",
+     "#efe0b5",
+     "#e6c77e",
+     "#d9a84d",
+     "#c4832d",
+     "#a35d1f",
+     "#7d3e16",
+     "#55260e"
+    ],
+    "zero_is_empty": true
+   },
+   "null_label": "no data",
+   "stats_empire": {
+    "min": 0,
+    "max": 8,
+    "p99": 8,
+    "n_nonnull": 10168,
+    "n_nonzero": 8053
+   }
+  },
+  {
+   "key": "faith",
+   "column": "faith",
+   "scale_divisor": 1,
+   "name_fr": "Faith (yield)",
+   "description_fr": "Faith score 0–8 (non-Christian cult sites + votive dedications).",
+   "sources": [
+    "cult_sites",
+    "pleiades_cult_sites",
+    "darmc_temples",
+    "wikidata_cult_sites",
+    "inscriptions"
+   ],
+   "status": "modeled",
+   "unit": "score 0–8",
+   "color_scale": {
+    "type": "ordinal",
+    "domain": [
+     0,
+     8
+    ],
+    "colors": [
+     "#00000000",
+     "#f4efe1",
+     "#efe0b5",
+     "#e6c77e",
+     "#d9a84d",
+     "#c4832d",
+     "#a35d1f",
+     "#7d3e16",
+     "#55260e"
+    ],
+    "zero_is_empty": true
+   },
+   "null_label": "no data",
+   "stats_empire": {
+    "min": 0,
+    "max": 8,
+    "p99": 8,
+    "n_nonnull": 10168,
+    "n_nonzero": 2311
+   },
+   "caveat_fr": "Undated cult sites kept; those whose period excludes 117 are removed; votive dedications from 50 BC to AD 350."
+  },
+  {
+   "key": "science",
+   "column": "science",
+   "scale_divisor": 1,
+   "name_fr": "Science (yield)",
+   "description_fr": "Science score 0–8 (libraries + scholars born in the hex).",
+   "sources": [
+    "monuments",
+    "wikidata_people"
+   ],
+   "status": "modeled",
+   "unit": "score 0–8",
+   "color_scale": {
+    "type": "ordinal",
+    "domain": [
+     0,
+     8
+    ],
+    "colors": [
+     "#00000000",
+     "#f4efe1",
+     "#efe0b5",
+     "#e6c77e",
+     "#d9a84d",
+     "#c4832d",
+     "#a35d1f",
+     "#7d3e16",
+     "#55260e"
+    ],
+    "zero_is_empty": true
+   },
+   "null_label": "no data",
+   "stats_empire": {
+    "min": 0,
+    "max": 8,
+    "p99": 3,
+    "n_nonnull": 10168,
+    "n_nonzero": 166
+   },
+   "caveat_fr": "Libraries built after 117 excluded; Wikidata birthplaces sometimes traditional."
+  }
+ ]
+}

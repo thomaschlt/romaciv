@@ -1,0 +1,97 @@
+/* ROMACIV — text research ("Ancient Sources"): js/research.js. Prefix .rs- */
+
+.rs-facts { display: flex; flex-direction: column; gap: 8px; }
+.rs-toolbar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.rs-toolbar .rs-q { flex: 1 1 140px; min-width: 0; }
+.rs-toolbar .rs-sel { flex: 0 1 190px; min-width: 0; max-width: 100%; }
+.rs-unc { display: inline-flex; align-items: center; gap: 3px; color: var(--ink-2); white-space: nowrap; }
+.rs-count { margin-left: auto; }
+.rs-empty { color: var(--ink-dim); font-style: italic; margin: 6px 0; }
+.rs-group { border: 1px solid var(--line); border-radius: var(--radius, 6px); background: var(--panel-2); }
+.rs-group + .rs-group { margin-top: 6px; }
+.rs-group__t { cursor: pointer; padding: 7px 10px; font-family: var(--font-title); font-size: 13px; letter-spacing: .04em; color: var(--ink); display: flex; align-items: center; gap: 8px; }
+.rs-group__n { margin-left: auto; font-family: var(--font-ui); font-size: 11px; color: var(--ink-dim); background: var(--panel-3); border-radius: 9px; padding: 0 7px; }
+.rs-group__body { padding: 0 10px 8px; display: flex; flex-direction: column; gap: 8px; }
+.rs-fact { border-top: 1px solid var(--line); padding-top: 7px; }
+.rs-group__body > .rs-fact:first-child { border-top: 0; padding-top: 0; }
+.rs-fact__sum { margin: 0 0 3px; font-size: 13.5px; line-height: 1.45; color: var(--ink); }
+.rs-fact__subj { color: var(--bronze-2, #d8b277); font-weight: 600; }
+.rs-val { font-family: var(--font-ui); font-size: 12px; background: var(--panel-3); border-radius: 4px; padding: 0 5px; white-space: nowrap; }
+.rs-fact__ex { margin: 3px 0 4px; padding: 2px 0 2px 10px; border-left: 2px solid var(--bronze, #b8894a); font-family: var(--font-serif); font-size: 15px; line-height: 1.35; color: var(--ink-2); }
+.rs-fact__meta { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; font-size: 11.5px; color: var(--ink-dim); }
+.rs-fact__date { color: var(--ink-dim); }
+.rs-fact__src { display: inline-flex; align-items: center; gap: 3px; }
+.rs-ext { color: var(--link); text-decoration: none; border-bottom: 1px dotted currentColor; }
+.rs-ext:hover { border-bottom-style: solid; }
+.rs-chip { display: inline-block; font-size: 10.5px; line-height: 16px; padding: 0 6px; border-radius: 8px; border: 1px solid var(--line-strong, var(--line)); color: var(--ink-2); white-space: nowrap; }
+.rs-chip--yes { color: var(--st-attested); border-color: color-mix(in srgb, var(--st-attested) 55%, transparent); }
+.rs-chip--unc { color: var(--st-inferred); border-color: color-mix(in srgb, var(--st-inferred) 60%, transparent); }
+.rs-chip--c-high { color: var(--ink-2); }
+.rs-chip--c-medium { color: var(--ink-dim); }
+.rs-chip--c-low { color: var(--st-inferred); border-style: dashed; }
+.rs-more { align-self: flex-start; }
+.rs-rules { margin-top: 10px; }
+.rs-prov { margin-top: 14px; }
+.rs-prov > .rs-fact { margin-bottom: 6px; }
+.rs-link { color: var(--link); cursor: pointer; }
+.rs-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+.rs-pchip { border: 1px solid var(--line); background: var(--panel-2); color: var(--ink); border-radius: 12px; padding: 2px 9px; font: 500 12px var(--font-ui); cursor: pointer; display: inline-flex; gap: 5px; align-items: center; }
+.rs-pchip:hover { border-color: var(--bronze); }
+.rs-pchip.is-other { color: var(--ink-2); border-style: dashed; }
+.rs-pchip__n { color: var(--ink-dim); font-size: 11px; }
+.rs-other { margin-top: 12px; }
+.rs-other > summary { cursor: pointer; margin-bottom: 6px; }
+.rs-poi { border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; margin-bottom: 6px; font-size: 12.5px; }
+.rs-poi .tt__title { font-weight: 600; }
+.rs-poi .tt__sub, .rs-poi .tt__muted, .rs-poi .tt__foot { color: var(--ink-dim); font-size: 11.5px; }
+
+/* "?" tab */
+.rs-stats { margin: 10px 0; }
+.rs-srctable td { vertical-align: top; }
+.rs-srow__t { min-width: 260px; max-width: 460px; }
+.rs-srow__t > div { margin-top: 2px; }
+.rs-urls { word-break: break-all; }
+.rs-det > summary { cursor: pointer; color: var(--link); }
+.rs-det p { margin: 4px 0; white-space: pre-line; }
+.rs-verif { white-space: nowrap; }
+.rs-geosrc { margin: 6px 0; }
+.rs-toggles { margin-top: 10px; }
+
+/* overlay toggles (lenses panel, "?" tab) */
+.rs-ovs { border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px 8px; margin: 10px 0; display: flex; flex-direction: column; gap: 4px; }
+.rs-ovs legend { color: var(--ink-dim); padding: 0 4px; }
+.rs-ov { font-size: 12.5px; display: flex; gap: 6px; align-items: center; cursor: pointer; }
+.rs-ov input { accent-color: var(--bronze, #b8894a); }
+
+/* map tooltip */
+.tt__rs { margin-top: 5px; padding-top: 4px; border-top: 1px solid rgba(255,255,255,.12); max-width: 340px; }
+
+/* City View: link to the lens next to "Days from Rome" */
+.cv-lenslink { border: 0; background: none; padding: 0 0 0 4px; color: var(--link); cursor: pointer; font: inherit; font-size: 11px; text-decoration: underline dotted; }
+
+/* Ostia button in the lens bar */
+.lbar__b.rs-trade[aria-pressed="true"] { color: #5fd0c4; }
+
+@media (max-width: 720px) {
+  .rs-srow__t { min-width: 200px; }
+  .rs-fact__ex { font-size: 14px; }
+  .rs-toolbar .rs-sel { flex: 1 1 100%; }
+}
+
+/* --- stories: author grouping, "What the ancients say", ⌖, same passage, nearby (WP3) --- */
+.rs-group--author > .rs-group__t { border-left: 3px solid var(--qc, var(--bronze)); }
+.rs-fact__ex { border-left-color: var(--qc, var(--bronze, #b8894a)); }
+.rs-fly { border: 1px solid var(--line); background: var(--panel-3); color: var(--bronze-2, #d8b277); border-radius: 50%; width: 20px; height: 20px; line-height: 17px; padding: 0; font-size: 13px; cursor: pointer; text-align: center; flex: none; }
+.rs-fly:hover { border-color: var(--bronze); color: var(--parchment, #f1e2bd); }
+.rs-same { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; margin-top: 5px; }
+.rs-same__k { font-size: 10.5px; color: var(--ink-dim); margin-right: 2px; }
+.rs-same__c { border: 1px solid var(--line); background: transparent; color: var(--ink-2); border-radius: 10px; padding: 0 8px; font: 500 11px/18px var(--font-ui); cursor: pointer; }
+.rs-same__c:hover { border-color: var(--qc, var(--bronze)); color: var(--ink); }
+.rs-gb { white-space: nowrap; }
+.rs-hero { margin: 4px 0 12px; padding: 10px 12px 6px; border-radius: var(--radius, 6px); background: linear-gradient(180deg, rgba(201, 151, 74, .12), rgba(201, 151, 74, .03)); border: 1px solid rgba(201, 151, 74, .35); }
+.rs-hero__t { margin: 0 0 6px; font: 600 12px/1.2 var(--font-title, Cinzel, serif); letter-spacing: .08em; text-transform: uppercase; color: var(--bronze-2, #d8b277); }
+.rs-hero__q { margin: 0 0 9px; padding-left: 10px; border-left: 3px solid var(--qc, var(--bronze)); }
+.rs-hero__q blockquote { margin: 0; font: italic 500 17px/1.3 "Cormorant Garamond", var(--font-serif), Georgia, serif; color: var(--parchment, #f1e2bd); }
+.rs-hero__q figcaption { margin-top: 3px; font-size: 11.5px; color: var(--qc, var(--bronze-2)); display: flex; align-items: center; gap: 6px; }
+.rs-hero__q figcaption a { color: inherit; }
+.rs-nearby { margin: 6px 0 8px; }

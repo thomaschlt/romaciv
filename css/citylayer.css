@@ -1,0 +1,135 @@
+/* ROMACIV — villes (encart d'aire) et chrome de jeu : mini-carte, barre de lenses, totaux de l'Empire.
+   Modules : js/citylayer.js (préfixe .cl-), js/minimap.js (.mm, .lbar); Empire totals: top bar (js/topbar.js). */
+
+:root {
+  --cl-l: 0px; --cl-r: 0px; --cl-b: 0px;
+  --mm-w: 208px; --mm-h: 124px;
+}
+body.has-left { --cl-l: var(--panel-w-left); }
+body.has-right { --cl-r: var(--panel-w-right); }
+body.has-right.is-wide { --cl-r: var(--panel-w-wide); }
+body.has-bottom { --cl-b: var(--panel-h-bottom); }
+
+/* (the Empire totals moved into the top bar: js/topbar.js, css/style.css .yields) */
+
+/* ---------- encart d'aire urbaine (haut gauche) ---------- */
+.cl-area {
+  position: absolute; top: 52px; left: calc(var(--cl-l) + 14px); z-index: 6; max-width: min(330px, calc(100% - var(--cl-l) - var(--cl-r) - 80px));
+  padding: 7px 12px 8px; border-radius: var(--radius); color: var(--parchment);
+  background: linear-gradient(180deg, rgba(48, 14, 37, .95), rgba(26, 8, 20, .95));
+  border: 1px solid #ffd35c; box-shadow: 0 0 0 1px rgba(0, 0, 0, .5), 0 0 16px rgba(255, 211, 92, .25), var(--shadow);
+  transition: left .25s ease; pointer-events: auto;
+}
+.cl-area[hidden] { display: none; }
+.cl-area__t { font: 700 15px/1.2 var(--font-title); letter-spacing: .08em; color: #ffe39a; }
+.cl-area__n { font: 600 12px var(--font-ui); letter-spacing: 0; color: var(--parchment); }
+.cl-area__s { font-size: 11.5px; color: var(--ink-2); margin-top: 2px; }
+.cl-area__s b { color: var(--parchment); font-weight: 600; }
+.cl-area__m { color: var(--ink-dim); }
+.cl-ty { white-space: nowrap; font-size: 11px; }
+
+/* ---------- mini-carte (bas gauche) ---------- */
+.mm {
+  position: absolute; left: calc(var(--cl-l) + 14px); bottom: calc(var(--cl-b) + 26px); z-index: 5;
+  width: var(--mm-w); height: var(--mm-h); border-radius: 4px; overflow: hidden;
+  border: 2px solid #c9974a; box-shadow: 0 0 0 1px rgba(0, 0, 0, .7), var(--shadow); background: #132836;
+  transition: left .25s ease, bottom .25s ease;
+}
+.mm canvas { position: absolute; left: 0; top: 0; display: block; }
+.mm__view { cursor: crosshair; touch-action: none; }
+.mm__t {
+  position: absolute; left: 0; right: 0; bottom: 0; padding: 1px 6px; pointer-events: none;
+  font: 600 9px/1.4 var(--font-title); letter-spacing: .12em; color: rgba(241, 226, 189, .85);
+  background: linear-gradient(0deg, rgba(10, 8, 6, .75), transparent);
+}
+
+/* ---------- barre du bas : raccourcis de lenses ---------- */
+.lbar-wrap {
+  position: absolute; z-index: 5; bottom: calc(var(--cl-b) + 26px);
+  left: calc(var(--cl-l) + 14px + var(--mm-w) + 12px); right: calc(var(--cl-r) + 64px);
+  display: flex; flex-direction: column; align-items: flex-start; gap: 4px; pointer-events: none;
+  transition: left .25s ease, right .25s ease, bottom .25s ease;
+}
+.lbar {
+  pointer-events: auto; display: flex; gap: 2px; padding: 3px; max-width: 100%; overflow-x: auto; scrollbar-width: none;
+  border-radius: 22px; background: linear-gradient(180deg, rgba(48, 14, 37, .95), rgba(26, 8, 20, .95));
+  border: 1px solid rgba(201, 151, 74, .75); box-shadow: var(--shadow);
+}
+.lbar::-webkit-scrollbar { display: none; }
+/* v7 polish: a scrolling lens bar (phone) fades at its right edge so the hidden lenses read as "scroll for more" */
+@media (max-width: 900px) {
+  .lbar { padding-right: 26px; -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 30px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 30px), transparent); }
+}
+.lbar__b {
+  flex: none; display: inline-flex; align-items: center; gap: 5px; height: 30px; padding: 0 7px; border-radius: 16px;
+  border: 1px solid transparent; background: transparent; color: var(--parchment); cursor: pointer;
+  font: 500 11.5px var(--font-ui); white-space: nowrap;
+}
+.lbar__i { width: 20px; height: 20px; display: grid; place-items: center; color: var(--bronze-2); }
+.lbar__i svg { width: 17px; height: 17px; }
+.lbar__i .yicon { width: 19px; height: 19px; }
+.lbar__l { display: none; }
+.lbar__b:hover { background: rgba(201, 151, 74, .18); }
+.lbar__b[aria-pressed="true"] { background: linear-gradient(180deg, var(--bronze-2), var(--bronze)); color: #1d1206; border-color: #ffe39a; }
+.lbar__b[aria-pressed="true"] .lbar__i { color: #1d1206; }
+.lbar__b[aria-pressed="true"] .lbar__l { display: inline; font-weight: 700; }
+.lbar__more { color: var(--ink-dim); }
+@media (min-width: 1500px) { .lbar__l { display: inline; } }
+.lbar-note {
+  pointer-events: none; font: 500 10.5px var(--font-ui); color: rgba(240, 226, 196, .92);
+  background: rgba(12, 9, 7, .66); padding: 2px 7px; border-radius: 3px;
+  max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.lbar-note[hidden] { display: none; }
+
+/* la légende de lens remonte au-dessus de la mini-carte */
+.map-legend { bottom: calc(var(--cl-b) + 26px + var(--mm-h) + 12px) !important; left: calc(var(--cl-l) + 14px) !important; }
+
+/* zone de carte étroite (plusieurs panneaux ouverts, classe posée par app.js) : pas de mini-carte */
+body.is-cramped .mm { display: none; }
+body.is-cramped .lbar-wrap { left: calc(var(--cl-l) + 14px); }
+body.is-cramped .map-legend { bottom: calc(var(--cl-b) + 26px + 58px) !important; }
+
+/* ---------- téléphone ---------- */
+@media (max-width: 720px) {
+  :root { --mm-w: 116px; --mm-h: 70px; --cl-l: 0px; --cl-r: 0px; }
+  body.has-left, body.has-right, body.has-right.is-wide { --cl-l: 0px; --cl-r: 0px; }
+  .cl-area { top: 48px; left: 8px; right: 8px; max-width: none; padding: 5px 10px 6px; }
+  .cl-area__t { font-size: 13px; }
+  .topbar__lens { top: calc(var(--topbar-h) + 48px); }
+  body:has(.cl-area:not([hidden])) .topbar__lens { top: calc(var(--topbar-h) + 128px); }
+  .mm { left: 8px; bottom: calc(var(--cl-b) + 64px); }
+  .lbar-wrap { left: 8px; right: 56px; bottom: calc(var(--cl-b) + 20px); }
+  .lbar__b { height: 30px; padding: 0 6px; }
+  .lbar-note { display: none; }
+  .mm__t { display: none; }
+  .map-legend { left: 8px !important; bottom: calc(var(--cl-b) + 64px + var(--mm-h) + 10px) !important; }
+}
+
+/* ---------- City View : ligne « aire urbaine » (en tête) ---------- */
+.cv-area { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 5px; margin: 8px 0 2px; font-size: 12.5px; color: var(--ink-2); }
+.cv-area__hex { width: 15px; height: 15px; color: #ffd35c; display: inline-grid; }
+.cv-area__hex svg { width: 15px; height: 15px; }
+.cv-area__n { color: var(--parchment); border-bottom: 1px dashed rgba(255, 211, 92, .6); cursor: help; }
+.cv-area__n:hover, .cv-area__n:focus-visible { color: #ffe39a; outline: none; }
+.cv-area__pos { color: var(--ink-dim); }
+.cv-dchip:hover, .cv-district:hover { box-shadow: 0 0 0 1px #ffd35c inset; }
+
+/* ---------- v6 town drawings: fidelity lines of the hover cards (map.js drawingHTML / featureTooltip / romeTooltip) ---------- */
+.tt__draw { color: var(--ink-2, #d8ccb0); font-size: 11.5px; line-height: 1.35; }
+.tt__draw i { color: var(--parchment, #f1e2bd); font-style: italic; }
+.tt__draw .tt__k { color: #e2b86a; }
+.tt__draw-co { font-size: 11.5px; }
+/* personality tab of the city banners is drawn on the canvas (citylayer.js drawBanner): Cinzel 8.5 px caps, letter-spacing
+   .6 px, bronze #e2b86a on rgba(20,14,10,.92) with a #c9974a edge — kept here as tokens for the HTML legend / Almanac */
+:root { --cl-pers-fg: #e2b86a; --cl-pers-bg: rgba(20, 14, 10, .92); --cl-pers-edge: #c9974a; }
+.cl-pers { display: inline-block; padding: 1px 6px; font: 600 8.5px/1.3 "Cinzel", "Palatino Linotype", Georgia, serif; letter-spacing: .6px;
+  text-transform: uppercase; color: var(--cl-pers-fg); background: var(--cl-pers-bg); border: 1px solid var(--cl-pers-edge); border-radius: 2px; }
+
+/* ---------- v7 banners: hover-card lines (citylayer.js bannerTip) ---------- */
+/* the plates themselves are canvas sprites (citylayer.js paintBanner); these style the "Trend" and "Known for" rows */
+.cl-kf { display: block; margin: 1px 0 0 2px; font-size: 11px; line-height: 1.35; color: var(--ink-2, #d8ccb0); }
+.cl-kf i { color: var(--ink-dim, #a99f8a); font-style: italic; }
+.cl-trend { font-variant-numeric: tabular-nums; }
+.cl-trend--up { color: #8fe07a; }
+.cl-trend--down { color: #ff9a86; }
