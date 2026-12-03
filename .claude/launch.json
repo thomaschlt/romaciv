@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "romaciv",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": ["-m", "http.server", "8117", "--directory", "/Users/thomaschlt/Developer/romaciv"],
+      "port": 8117
+    }
+  ]
+}
