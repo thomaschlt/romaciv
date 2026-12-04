@@ -1551,7 +1551,10 @@ function shadowOf(sh, it, T) {
 
 /* ------------------------------------------------------------------ blot (2.5–9 px): one cached sprite per (L, dpr) */
 function blotCanvas(L, dpr) {
-  const key = `${L}|${dpr}`; let cv = blots.get(key); if (cv) return cv;
+  // the blot is a fallback (drawn scaled to the view): its resolution is capped at 2048 device px, so a deep zoom never
+  // allocates one huge canvas (≈ 8,000 px at hexPx 1400, past Safari's canvas size limit: Rome then vanished)
+  while (L > 0 && Math.max(FBB[2] - FBB[0], FBB[3] - FBB[1]) * G.kOfLevel(L) * dpr > 2048) L--;
+  const key = `${L}|${dpr}`; let cv = blots.get(key); if (cv) { blots.delete(key); blots.set(key, cv); return cv; }
   const kT = G.kOfLevel(L), pad = 8;
   const w = Math.ceil((FBB[2] - FBB[0]) * kT) + pad * 2, h = Math.ceil((FBB[3] - FBB[1]) * kT) + pad * 2;
   cv = mkCanvas(Math.max(1, Math.round(w * dpr)), Math.max(1, Math.round(h * dpr)));
@@ -1590,6 +1593,7 @@ function blotCanvas(L, dpr) {
   mass('aedes_iovis_capitolini', Math.max(0.9, hexPx * 0.07), hexPx * 0.11, PAL.marble, PAL.gold);
   cv.ax = X(C[0]); cv.ay = Y(C[1]); cv.cssW = w; cv.cssH = h; cv.kT = kT;
   blots.set(key, cv);
+  while (blots.size > 6) { const k0 = blots.keys().next().value; const o = blots.get(k0); blots.delete(k0); freeCv(o); }
   return cv;
 }
 
@@ -1615,7 +1619,7 @@ function evict() {
 /** Releases a canvas's backing store now (WebKit counts canvases against a global limit until they are collected). */
 function freeCv(cv) { try { if (cv) { cv.width = 0; cv.height = 0; } } catch { /* detached */ } }
 /** Drops every cached sub-tile (map.js calls it when the browser refuses a new 2D context). */
-export function releaseMemory() { for (const e of tiles.values()) freeCv(e.cv); tiles.clear(); tileMP = 0; }
+export function releaseMemory() { for (const e of tiles.values()) freeCv(e.cv); tiles.clear(); tileMP = 0; for (const o of blots.values()) freeCv(o); blots.clear(); }
 function tileRange(view, L, marginPx = 0) {
   const kT = G.kOfLevel(L), TW = TS / kT, k = view.k, W = view.width, H = view.height;
   const vx0 = view.cx - W / 2 / k - marginPx / k, vx1 = view.cx + W / 2 / k + marginPx / k, vy0 = view.cy - H / 2 / k - marginPx / k, vy1 = view.cy + H / 2 / k + marginPx / k;

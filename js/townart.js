@@ -377,6 +377,7 @@ export function drawSetpieceGround(c, S, X, Y, o) {
     w.fillStyle = gr; w.fillRect(0, 0, W / dpr, H / dpr);
     c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(wl, 0, 0); c.restore();
   }
+  wl.width = wl.height = 0; // release now (WebKit counts canvases against a global limit until they are collected)
   // 2. islands and hills (land on top of the water)
   for (const f of S.feats) {
     if (f.kind === 'island' && f.poly) { const p = path(f.poly); c.fillStyle = '#d9c9a0'; c.fill(p); c.lineWidth = 1; c.strokeStyle = 'rgba(70,52,30,.75)'; c.stroke(p); }
@@ -441,7 +442,7 @@ export function setpieceItems(S, X, Y, o, items) {
 const SHIP_CACHE = new Map();
 export function shipSprite(kind, px, v = 0, dpr = 1, flip = false) {
   px = Math.max(6, Math.round(px)); const key = kind + '|' + px + '|' + (v % 6) + '|' + dpr + '|' + (flip ? 1 : 0);
-  let cv = SHIP_CACHE.get(key); if (cv) return cv;
+  let cv = SHIP_CACHE.get(key); if (cv && cv.width) return cv; // (an unflipped ship is a sprites.js canvas: 0 × 0 once evicted there)
   if (kind !== 'merchant') {
     const sc = SP.getSprite(kind, px * 1.5, v, { dpr }); if (!sc) return null;
     cv = sc;

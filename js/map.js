@@ -464,6 +464,9 @@ export function createMap(container, RC) {
   // garbage-collected and, past it, refuses new 2D contexts: tiles then come out blank (navy) or without sprites (flat
   // hexes) and Rome disappears. Evicted canvases are therefore shrunk to 0 × 0 at once.
   const freeCanvas = cv => { try { if (cv) { cv.width = 0; cv.height = 0; } } catch { /* detached */ } };
+  // a town canvas can sit under several cache keys (shared placeholders, painter caches): freed with its last key only
+  const cvRefs = new WeakMap();
+  const unref = cv => { const n = (cvRefs.get(cv) || 1) - 1; if (n > 0) cvRefs.set(cv, n); else { cvRefs.delete(cv); freeCanvas(cv); } };
   const paintLog = [];                        // paint times (ms) for map.perf()
   let townsVer = 0;
   const warned = new Set();
@@ -665,13 +668,14 @@ export function createMap(container, RC) {
   const rBucket = v => 2 ** (Math.ceil(Math.log2(Math.max(1, v)) * 6 - 1e-9) / 6);
   function clearTileCache() { tileCache.clear(); tileLast.clear(); cacheDev[0] = cacheDev[1] = 0; }
   function cachePut(key, cv, small) {
-    const old = tileCache.get(key); if (old) cacheDev[old.small ? 1 : 0] -= old.dev;
+    const old = tileCache.get(key); if (old) { cacheDev[old.small ? 1 : 0] -= old.dev; if (old.cv !== cv) unref(old.cv); }
     const e = { cv, dev: (cv.width || 0) * (cv.height || 0), small, used: performance.now() };
+    if (!old || old.cv !== cv) cvRefs.set(cv, (cvRefs.get(cv) || 0) + 1);
     tileCache.set(key, e); cacheDev[small ? 1 : 0] += e.dev;
     const b = small ? 1 : 0; if (cacheDev[b] <= CACHE_CAP[b]) return;
     const now = performance.now();
     const arr = [...tileCache.entries()].filter(([, v]) => v.small === small && now - v.used > 500).sort((a, b2) => a[1].used - b2[1].used);
-    for (const [k, v] of arr) { if (cacheDev[b] <= CACHE_CAP[b] * 0.85) break; tileCache.delete(k); cacheDev[b] -= v.dev; freeCanvas(v.cv); }
+    for (const [k, v] of arr) { if (cacheDev[b] <= CACHE_CAP[b] * 0.85) break; tileCache.delete(k); cacheDev[b] -= v.dev; unref(v.cv); }
   }
   /** Enforces the town-tile caps after a frame (cachePut never evicts entries used in the last 500 ms, so a fast zoom
    *  through many radius buckets could leave the caches far over their caps): evicts anything not used in this frame. */
@@ -681,10 +685,15 @@ export function createMap(container, RC) {
     const arr = [...tileCache.entries()].filter(([, v]) => now - v.used > 120).sort((a, b2) => a[1].used - b2[1].used);
     for (const [k, v] of arr) {
       const b = v.small ? 1 : 0; if (cacheDev[b] <= CACHE_CAP[b] * 0.85) continue;
-      tileCache.delete(k); cacheDev[b] -= v.dev; freeCanvas(v.cv);
+      tileCache.delete(k); cacheDev[b] -= v.dev; unref(v.cv);
     }
   }
-  function cacheGet(key) { const e = tileCache.get(key); if (e) e.used = performance.now(); return e ? e.cv : null; }
+  function cacheGet(key) {
+    const e = tileCache.get(key); if (!e) return null;
+    // a canvas released by another cache (a landmark tile can be a sprites.js canvas): drop the entry, it is repainted
+    if (!e.cv.width) { tileCache.delete(key); cacheDev[e.small ? 1 : 0] -= e.dev; cvRefs.delete(e.cv); return null; }
+    e.used = performance.now(); return e.cv;
+  }
   /** Highest zoom step ≤ L at which the tile stays ≤ 1600 device px wide (deeper zooms scale it up). */
   /** Painted css radius (scale included) of a tile whose true css radius is rNow: its 2^(1/6) bucket, capped at 480 dev px. */
   function paintRadius(rNow) { return Math.min(rBucket(rNow), MAX_RPX / dpr); }
@@ -962,17 +971,20 @@ export function createMap(container, RC) {
     return missing > 0;
   }
   /** Canvas memory exhausted: drop every rebuildable cache (base tiles except those on screen, town tiles, Rome). */
-  function releaseCanvasMemory() {
+  function releaseCanvasMemory(all = false) {
     warnOnce('canvasMem', '[map] canvas memory exhausted: caches flushed');
-    for (const v of tileCache.values()) freeCanvas(v.cv);
+    for (const v of tileCache.values()) freeCanvas(v.cv); // (shared canvases included: every key is dropped)
     clearTileCache();
     const keep = new Set(); const L = levelOf(view.k), [ax, bx, ay, by] = tileRange(L);
     for (let tx = ax; tx <= bx; tx++) for (let ty = ay; ty <= by; ty++) keep.add(`${L}|${tx}|${ty}`);
-    for (const [k, t] of tiles) if (!keep.has(k)) { freeCanvas(t.c); tiles.delete(k); }
+    for (const [k, t] of tiles) if (all || !keep.has(k)) { freeCanvas(t.c); tiles.delete(k); }
     while (pool.length) freeCanvas(pool.pop());
     try { ROME?.releaseMemory?.(); } catch { /* optional */ }
     invalidate();
   }
+  // GPU reset / memory pressure: the browser drops every 2D canvas (Chrome fires contextlost / contextrestored on the
+  // visible one). Cached tiles would then be blank: flush them all and repaint once the context is back.
+  canvas.addEventListener('contextrestored', () => { releaseCanvasMemory(true); for (const SPm of [SP]) SPm.clearCaches?.(); try { RC.emit?.('map:contextrestored'); } catch { /* optional */ } });
   let prefetchQueued = false;
   function schedulePrefetch() {
     if (prefetchQueued) return; prefetchQueued = true;

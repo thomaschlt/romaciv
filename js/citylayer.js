@@ -249,7 +249,7 @@ export function init(RC) {
   const sprites = new Map();              // sprite key → {cv, ox, oy, cssW, cssH} (LRU)
   const SPRITE_MAX = 400;
   let fontGen = 0, dataVer = 0;
-  const resetCaches = () => { tw.clear(); metr.clear(); sprites.clear(); };
+  const resetCaches = () => { tw.clear(); metr.clear(); for (const o of sprites.values()) o.cv.width = o.cv.height = 0; sprites.clear(); };
   // web fonts arrive after the first frames: measures and sprites painted with a fallback font are redone
   if (document.fonts?.load) {
     const again = () => { resetCaches(); fontGen++; map.requestRender(); };
@@ -888,7 +888,7 @@ export function init(RC) {
     const c = cv.getContext('2d'); if (!c) return null;
     c.scale(scale, scale); paintBanner(c, ox, oy, b);
     sp = { cv, ox, oy, cssW, cssH };
-    sprites.set(key, sp); if (sprites.size > SPRITE_MAX) sprites.delete(sprites.keys().next().value);
+    sprites.set(key, sp); if (sprites.size > SPRITE_MAX) { const k0 = sprites.keys().next().value; const o = sprites.get(k0); sprites.delete(k0); o.cv.width = o.cv.height = 0; }
     return sp;
   }
   function drawBanners(ctx) {

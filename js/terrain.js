@@ -659,7 +659,7 @@ export function drawDecorTiles(c, list, E) {
   let ga = -1;
   for (const it of items) {
     if (it.w * it.m < 2.5) continue;
-    const sc = it.spr || E.getSprite(it.k, it.w, it.v, { dpr: E.dpr }); if (!sc) continue;
+    const sc = it.spr || E.getSprite(it.k, it.w, it.v, { dpr: E.dpr }); if (!sc || !sc.width) continue;
     const a = g0 * it.al; if (a !== ga) { c.globalAlpha = a; ga = a; }
     const m = it.m;
     c.drawImage(sc, it.x - sc.ax * m, it.y - sc.ay * m, sc.cssW * m, sc.cssH * m);
